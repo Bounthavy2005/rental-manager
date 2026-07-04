@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  #app{--card:#fff;--panel:#F3F5F9;--border:#E2E8F0;--line:#EDF1F6;--ink:#0F172A;--ink2:#334155;--muted:#64748B;--muted2:#475569;--muted3:#94A3B8;--glass:rgba(255,255,255,.74);--glass2:rgba(255,255,255,.7);color:var(--ink)}
+  #app[data-theme="dark"]{--card:#1B2536;--panel:#141C2B;--border:#2C3A50;--line:#243044;--ink:#EDF1F8;--ink2:#CBD5E1;--muted:#94A3B8;--muted2:#B4C0D0;--muted3:#7A8699;--glass:rgba(27,37,54,.78);--glass2:rgba(20,28,43,.72)}
+  body[data-theme="dark"]{background:#0B1220!important;background-image:radial-gradient(900px 600px at 8% -6%,rgba(41,60,96,.55),transparent 58%),radial-gradient(820px 560px at 106% 2%,rgba(120,90,45,.4),transparent 55%),linear-gradient(135deg,#0B1220,#0E1626)!important}
+  body{margin:0;background:#e9edf4;background-image:radial-gradient(900px 600px at 8% -6%,rgba(22,35,61,.30),transparent 58%),radial-gradient(820px 560px at 106% 2%,rgba(196,146,75,.34),transparent 55%),radial-gradient(760px 640px at 92% 108%,rgba(22,35,61,.24),transparent 60%),radial-gradient(680px 520px at 26% 120%,rgba(196,146,75,.22),transparent 60%),linear-gradient(135deg,#eef1f6,#e8ecf3);background-attachment:fixed}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}
+  input,select,button,textarea{font-family:'Noto Sans Lao',system-ui,sans-serif}
+  input:focus,select:focus{outline:none;border-color:#1B2A44!important;box-shadow:0 0 0 3px rgba(27,42,68,.15)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  @media print{
+    body{background:#fff!important}
+    #app{--card:#fff!important;--panel:#fff!important;--border:#E2E8F0!important;--line:#F1F5F9!important;--ink:#0F172A!important;--ink2:#334155!important;--muted:#64748B!important;--muted2:#475569!important;--muted3:#94A3B8!important}
+    body *{visibility:hidden!important}
+    #bill-print, #bill-print *{visibility:visible!important}
+    #bill-print{position:fixed!important;left:0;top:0;width:100%;max-width:640px;margin:0 auto;border:none!important;padding:24px!important;box-shadow:none!important}
+    .no-print{display:none!important}
+  }
+</style>
+</helmet>
+<div id="app" data-theme="{{ themeAttr }}" style="display:flex;min-height:100vh;background:transparent;font-family:'Noto Sans Lao',system-ui,sans-serif;color:var(--ink);">
+
+  <aside style="{{ navStyle }}">
+    <div style="display:flex;align-items:center;gap:11px;padding:20px 20px 18px;">
+      <img src="logo.jpeg" alt="logo" style="width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(22,35,61,.2);">
+      <div style="min-width:0;">
+        <div style="font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ propertyName }}</div>
+        <div style="font-size:11px;color:var(--muted);">ລະບົບຈັດການຫ້ອງເຊົ່າ</div>
+      </div>
+    </div>
+    <nav style="padding:6px 12px;display:flex;flex-direction:column;gap:3px;">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="9">
+        <button onClick="{{ item.onClick }}" style="{{ item.style }}">
+          <span style="font-size:17px;width:22px;text-align:center;flex:none;">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="margin-top:auto;padding:16px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:34px;border-radius:50%;background:{{ accentSoft }};color:{{ accent }};display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;">A</div>
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ adminName }}</div>
+        <div style="font-size:11px;color:var(--muted);">Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <sc-if value="{{ showOverlay }}">
+    <div onClick="{{ closeDrawer }}" style="position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:40;"></div>
+  </sc-if>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <header style="{{ topbarStyle }}">
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ openDrawer }}" aria-label="menu" style="width:40px;height:40px;border:1px solid var(--border);background:var(--card);border-radius:11px;font-size:18px;cursor:pointer;flex:none;">☰</button>
+      </sc-if>
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <span style="font-size:20px;">{{ currentPageIcon }}</span>
+        <span style="font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ currentPageTitle }}</span>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+        <div style="font-size:13px;color:var(--muted);padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;white-space:nowrap;">📅 {{ monthLabel }}</div>
+      </div>
+    </header>
+
+    <main style="flex:1;padding:24px;overflow-y:auto;">
+
+      <!-- ============ DASHBOARD ============ -->
+      <sc-if value="{{ isDashboard }}">
+        <div style="max-width:1120px;margin:0 auto;animation:fadeUp .3s ease;">
+          <div style="margin-bottom:20px;">
+            <h1 style="margin:0 0 4px;font-size:24px;font-weight:800;">ສະບາຍດີ, {{ adminName }} 👋</h1>
+            <p style="margin:0;color:var(--muted);font-size:14px;">ພາບລວມຫໍພັກປະຈຳ {{ monthLabel }}</p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;">
+            <sc-for list="{{ stats }}" as="s" hint-placeholder-count="6">
+              <button onClick="{{ s.onClick }}" style="{{ s.style }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                  <div style="width:44px;height:44px;border-radius:12px;background:{{ s.iconBg }};display:flex;align-items:center;justify-content:center;font-size:22px;">{{ s.icon }}</div>
+                  <span style="font-size:18px;color:#CBD5E1;">›</span>
+                </div>
+                <div style="font-size:26px;font-weight:800;line-height:1;color:{{ s.valColor }};">{{ s.value }}</div>
+                <div style="font-size:13px;color:var(--muted);margin-top:6px;">{{ s.label }}</div>
+              </button>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr;gap:16px;margin-top:22px;">
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                <h3 style="margin:0;font-size:15px;font-weight:700;">🧾 ການຊຳລະລ່າສຸດ</h3>
+                <button onClick="{{ goPayment }}" style="font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;">ເບິ່ງທັງໝົດ ›</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <sc-for list="{{ recentPayments }}" as="p" hint-placeholder-count="5">
+                  <div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;">
+                    <div style="width:40px;height:40px;border-radius:10px;background:{{ p.methodBg }};display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;">{{ p.methodIcon }}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-size:14px;font-weight:600;">{{ p.tenantName }} · {{ p.roomCode }}</div>
+                      <div style="font-size:12px;color:var(--muted);">{{ p.datetime }}</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div style="font-size:14px;font-weight:700;">{{ p.amountF }}</div>
+                      <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:{{ p.statusBg }};color:{{ p.statusColor }};">{{ p.statusLabel }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ BUILDINGS ============ -->
+      <sc-if value="{{ isBuildings }}">
+        <div style="max-width:1120px;margin:0 auto;animation:fadeUp .3s ease;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap;">
+            <p style="margin:0;color:var(--muted);font-size:14px;">ເລືອກຕຶກເພື່ອເບິ່ງຫ້ອງ ຫຼື ຈັດການ</p>
+            <button onClick="{{ onAddBuilding }}" style="{{ btnPrimary }}">＋ ເພີ່ມຕຶກ</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;">
+            <sc-for list="{{ buildingCards }}" as="b" hint-placeholder-count="4">
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+                <div style="height:96px;background:{{ b.headerBg }};display:flex;align-items:center;justify-content:center;position:relative;">
+                  <span style="font-size:40px;font-weight:800;color:#fff;">{{ b.id }}</span>
+                </div>
+                <div style="padding:16px;">
+                  <div style="font-size:16px;font-weight:700;">{{ b.name }}</div>
+                  <div style="font-size:12px;color:var(--muted);margin:3px 0 12px;">📍 {{ b.address }}</div>
+                  <div style="display:flex;gap:8px;margin-bottom:14px;">
+                    <div style="flex:1;text-align:center;background:#ECFDF5;border-radius:10px;padding:8px 4px;">
+                      <div style="font-weight:800;color:#16A34A;font-size:16px;">{{ b.vacant }}</div>
+                      <div style="font-size:11px;color:var(--muted);">ວ່າງ</div>
+                    </div>
+                    <div style="flex:1;text-align:center;background:#FEF2F2;border-radius:10px;padding:8px 4px;">
+                      <div style="font-weight:800;color:#DC2626;font-size:16px;">{{ b.occupied }}</div>
+                      <div style="font-size:11px;color:var(--muted);">ເຊົ່າ</div>
+                    </div>
+                    <div style="flex:1;text-align:center;background:var(--line);border-radius:10px;padding:8px 4px;">
+                      <div style="font-weight:800;font-size:16px;">{{ b.total }}</div>
+                      <div style="font-size:11px;color:var(--muted);">ທັງໝົດ</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button onClick="{{ b.onView }}" style="flex:1;{{ btnPrimarySm }}">ເບິ່ງຫ້ອງ →</button>
+                    <button onClick="{{ b.onEdit }}" style="{{ btnIcon }}">✏️</button>
+                    <button onClick="{{ b.onDelete }}" style="{{ btnIcon }}">🗑️</button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ ROOMS ============ -->
+      <sc-if value="{{ isRooms }}">
+        <div style="max-width:1120px;margin:0 auto;animation:fadeUp .3s ease;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <sc-for list="{{ buildingTabs }}" as="t" hint-placeholder-count="4">
+                <button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+            <button onClick="{{ onAddRoom }}" style="{{ btnPrimary }}">＋ ເພີ່ມຫ້ອງ</button>
+          </div>
+          <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted2);"><span style="width:11px;height:11px;border-radius:3px;background:#16A34A;"></span>ວ່າງ</div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted2);"><span style="width:11px;height:11px;border-radius:3px;background:#2563EB;"></span>ກຳລັງເຊົ່າ</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;">
+            <sc-for list="{{ roomCards }}" as="r" hint-placeholder-count="11">
+              <button onClick="{{ r.onClick }}" style="{{ r.style }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                  <span style="font-size:18px;font-weight:800;">{{ r.code }}</span>
+                  <span style="width:12px;height:12px;border-radius:50%;background:{{ r.dot }};"></span>
+                </div>
+                <div style="font-size:12px;font-weight:600;color:{{ r.dot }};margin-bottom:8px;">{{ r.statusLabel }}</div>
+                <div style="font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.tenantName }}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">{{ r.rentF }}</div>
+                <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;">
+                  <sc-if value="{{ r.isAc }}"><span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:#E0F2FE;color:#0369A1;">❄️ ແອ</span></sc-if>
+                  <sc-if value="{{ r.elecFree }}"><span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:#FBF3E6;color:#A97B3C;">💡 ໄຟຟຣີ</span></sc-if>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ TENANTS ============ -->
+      <sc-if value="{{ isTenants }}">
+        <div style="max-width:1120px;margin:0 auto;animation:fadeUp .3s ease;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap;">
+            <p style="margin:0;color:var(--muted);font-size:14px;">ຜູ້ເຊົ່າທັງໝົດ {{ tenantCount }} ຄົນ · ພົບ {{ tenantShown }}</p>
+          </div>
+          <div style="position:relative;margin-bottom:16px;">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--muted3);">🔍</span>
+            <input value="{{ tenantSearch }}" onChange="{{ onTenantSearch }}" onInput="{{ onTenantSearch }}" placeholder="ຄົ້ນຫາເບີຫ້ອງ (A01) ຫຼື ຊື່ຜູ້ເຊົ່າ (ທ້າວ, ນາງ...)" style="width:100%;padding:12px 14px 12px 40px;border:1px solid var(--border);border-radius:12px;font-size:14px;background:var(--card);">
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:2fr 1.3fr 1fr 1.2fr;gap:12px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);">
+              <div>ຊື່ຜູ້ເຊົ່າ</div><div>ເບີໂທ</div><div>ຫ້ອງ</div><div>ວັນເຂົ້າເຊົ່າ</div>
+            </div>
+            <sc-for list="{{ tenantRows }}" as="t" hint-placeholder-count="8">
+              <div onClick="{{ t.onView }}" style="display:grid;grid-template-columns:2fr 1.3fr 1fr 1.2fr;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:center;font-size:14px;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <span style="width:34px;height:34px;border-radius:50%;background:{{ accentSoft }};color:{{ accent }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none;">👤</span>
+                  <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ t.name }}</span>
+                </div>
+                <div style="color:var(--muted2);">{{ t.phone }}</div>
+                <div><span style="padding:3px 9px;background:{{ accentSoft }};color:{{ accent }};border-radius:7px;font-size:12px;font-weight:600;">{{ t.roomCode }}</span></div>
+                <div style="color:var(--muted2);">{{ t.moveIn }}</div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noTenants }}">
+              <div style="text-align:center;padding:28px;color:var(--muted3);font-size:14px;">ບໍ່ພົບຜູ້ເຊົ່າທີ່ຄົ້ນຫາ</div>
+            </sc-if>
+          </div>
+          <p style="margin:14px 4px 0;color:var(--muted3);font-size:12px;">💡 ເພີ່ມ/ແກ້ໄຂຜູ້ເຊົ່າໄດ້ທີ່ໜ້າ "ຫ້ອງ" → ກົດຫ້ອງ → ແກ້ໄຂ</p>
+        </div>
+      </sc-if>
+
+      <!-- ============ INVOICE ============ -->
+      <sc-if value="{{ isInvoice }}">
+        <div style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:{{ invoiceCols }};gap:20px;animation:fadeUp .3s ease;">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;">
+            <h3 style="margin:0 0 18px;font-size:16px;font-weight:700;">🧾 ສ້າງບິນຄ່າເຊົ່າ</h3>
+            <label style="{{ lblStyle }}">ເລືອກ ຫຼື ພິມເລກຫ້ອງ</label>
+            <input value="{{ invRoomCode }}" onChange="{{ onInvRoom }}" onInput="{{ onInvRoom }}" list="room-list" placeholder="ພິມ ຫຼື ເລືອກ (ເຊັ່ນ A01)" style="{{ inputStyle }}">
+            <datalist id="room-list">
+              <sc-for list="{{ occupiedOptions }}" as="o" hint-placeholder-count="6">
+                <option value="{{ o.value }}">{{ o.label }}</option>
+              </sc-for>
+            </datalist>
+            <sc-if value="{{ invCalc.elecTenant }}">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;">
+                <div>
+                  <label style="{{ lblStyle }}">ເລກໄຟເກົ່າ</label>
+                  <input type="number" value="{{ invCalc.meterOld }}" disabled style="{{ inputDisabled }}">
+                </div>
+                <div>
+                  <label style="{{ lblStyle }}">ເລກໄຟໃໝ່</label>
+                  <input type="number" value="{{ invMeterNew }}" onChange="{{ onInvMeter }}" onInput="{{ onInvMeter }}" style="{{ inputStyle }}">
+                </div>
+              </div>
+              <label style="{{ lblStyle }};margin-top:14px;">📷 ຮູບມິດເຕີ (ຫຼັກຖານເລກໄຟ)</label>
+              <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="{{ meterSlotId }}" shape="rounded" radius="12" placeholder="ລາກຮູບມິດເຕີ ຫຼື ກົດເພື່ອເລືອກ" style="display:block;width:100%;height:180px;border:1px dashed #CBD5E1;border-radius:12px;overflow:hidden;background:var(--panel);" hint-size="100%,180px"></x-import>
+            </sc-if>
+            <sc-if value="{{ invCalc.elecOwner }}">
+              <div style="margin-top:14px;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#FBF3E6;border:1px solid #E9D6B3;border-radius:12px;">
+                <span style="font-size:20px;">💡</span>
+                <div style="font-size:13px;color:#A97B3C;font-weight:600;">ຫ້ອງນີ້ເຈົ້າຂອງຈ່າຍຄ່າໄຟ — ບໍ່ຄິດຄ່າໄຟໃສ່ຜູ້ເຊົ່າ</div>
+              </div>
+            </sc-if>
+            <div style="margin-top:20px;border-top:1px dashed var(--border);padding-top:16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:14px;"><span style="color:var(--muted);">ຄ່າເຊົ່າຫ້ອງ {{ invCalc.typeLabel }}</span><span style="font-weight:600;">{{ invCalc.rentF }}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:14px;"><span style="color:var(--muted);">{{ invCalc.elecLineLabel }}</span><span style="font-weight:600;">{{ invCalc.elecF }}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:{{ accentSoft }};padding:12px 14px;border-radius:12px;margin-top:4px;">
+                <span style="font-weight:700;color:{{ accent }};">ລວມທັງໝົດ</span><span style="font-weight:800;font-size:20px;color:{{ accent }};">{{ invCalc.totalF }}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+              <button onClick="{{ onCreateInvoice }}" style="flex:1;{{ btnPrimary }}">✓ ສ້າງບິນ</button>
+              <button onClick="{{ onPrint }}" style="{{ btnSecondary }}">🖨️ ພິມ</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;">
+              <div style="display:flex;justify-content:space-between;align-items:start;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:14px;">
+                <div>
+                  <div style="font-weight:800;font-size:16px;">{{ propertyName }}</div>
+                  <div style="font-size:12px;color:var(--muted);">ໃບບິນຄ່າເຊົ່າ · {{ monthLabel }}</div>
+                </div>
+                <div style="text-align:right;font-size:12px;color:var(--muted);">
+                  <div style="font-weight:700;color:var(--ink);">{{ invCalc.no }}</div>
+                  <div>ຫ້ອງ {{ invRoomCode }}</div>
+                </div>
+              </div>
+              <div style="font-size:14px;margin-bottom:4px;"><span style="color:var(--muted);">ຜູ້ເຊົ່າ:</span> <b>{{ invCalc.tenantName }}</b></div>
+              <div style="font-size:28px;font-weight:800;color:{{ accentText }};margin-top:10px;">{{ invCalc.totalF }}</div>
+            </div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;">
+              <h4 style="margin:0 0 12px;font-size:14px;font-weight:700;">🔴 ບິນທີ່ຍັງບໍ່ທັນຈ່າຍ ({{ unpaidCount }})</h4>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <sc-for list="{{ invoiceRows }}" as="iv" hint-placeholder-count="3">
+                  <div onClick="{{ iv.onClick }}" style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #FECACA;background:#FEF2F2;border-radius:10px;cursor:pointer;">
+                    <span style="font-size:13px;font-weight:700;color:var(--ink2);flex:none;">{{ iv.roomCode }}</span>
+                    <span style="font-size:12px;color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ iv.no }}</span>
+                    <span style="font-size:13px;font-weight:700;flex:none;">{{ iv.totalF }}</span>
+                    <span style="font-size:14px;color:#DC2626;flex:none;">›</span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ noUnpaid }}">
+                <div style="text-align:center;padding:20px 10px;color:var(--muted3);font-size:13px;">✓ ບໍ່ມີບິນຄ້າງຈ່າຍ</div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ PAYMENT ============ -->
+      <sc-if value="{{ isPayment }}">
+        <div style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:{{ invoiceCols }};gap:20px;animation:fadeUp .3s ease;">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;height:fit-content;">
+            <h3 style="margin:0 0 18px;font-size:16px;font-weight:700;">💳 ບັນທຶກການຊຳລະ</h3>
+            <label style="{{ lblStyle }}">ຄົ້ນຫາ / ພິມເລກຫ້ອງ</label>
+            <input value="{{ payRoomCode }}" onChange="{{ onPayRoom }}" onInput="{{ onPayRoom }}" list="pay-room-list" placeholder="ພິມ ຫຼື ເລືອກ (ເຊັ່ນ A01)" style="{{ inputStyle }}">
+            <datalist id="pay-room-list">
+              <sc-for list="{{ occupiedOptions }}" as="o" hint-placeholder-count="6">
+                <option value="{{ o.value }}">{{ o.label }}</option>
+              </sc-for>
+            </datalist>
+            <label style="{{ lblStyle }};margin-top:14px;">ຈຳນວນເງິນ</label>
+            <div style="padding:12px 14px;background:{{ accentSoft }};border-radius:12px;font-weight:800;font-size:20px;color:{{ accent }};">{{ payAmountF }}</div>
+            <label style="{{ lblStyle }};margin-top:14px;">ວິທີຊຳລະ</label>
+            <div style="display:flex;gap:8px;">
+              <button onClick="{{ onCash }}" style="{{ payCashStyle }}">💵 ເງິນສົດ</button>
+              <button onClick="{{ onTransfer }}" style="{{ payTransferStyle }}">🏦 ໂອນ</button>
+            </div>
+            <label style="{{ lblStyle }};margin-top:14px;">ຜູ້ຮັບເງິນ</label>
+            <input value="{{ payReceiver }}" onChange="{{ onReceiver }}" onInput="{{ onReceiver }}" style="{{ inputStyle }}">
+            <div style="font-size:12px;color:var(--muted);margin-top:12px;">🕒 {{ payDateTime }}</div>
+            <button onClick="{{ onRecordPayment }}" style="width:100%;margin-top:16px;{{ btnPrimary }}">✓ ບັນທຶກການຈ່າຍ</button>
+          </div>
+
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+              <h4 style="margin:0;font-size:14px;font-weight:700;">ປະຫວັດການຊຳລະ ({{ payHistoryCount }})</h4>
+              <select value="{{ payFilterMonth }}" onChange="{{ onPayFilter }}" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:var(--card);">
+                <sc-for list="{{ payMonthOptions }}" as="o" hint-placeholder-count="5">
+                  <option value="{{ o.value }}">{{ o.label }}</option>
+                </sc-for>
+              </select>
+            </div>
+            <div style="position:relative;margin-bottom:14px;">
+              <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted3);">🔍</span>
+              <input value="{{ paySearch }}" onChange="{{ onPaySearch }}" onInput="{{ onPaySearch }}" placeholder="ຄົ້ນຫາດ້ວຍເບີຫ້ອງ (ເຊັ່ນ A03)" style="width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:11px;font-size:14px;">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ paymentRows }}" as="p" hint-placeholder-count="5">
+                <div onClick="{{ p.onClick }}" style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;">
+                  <div style="width:40px;height:40px;border-radius:10px;background:{{ p.methodBg }};display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;">{{ p.methodIcon }}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:14px;font-weight:600;">{{ p.tenantName }} · {{ p.roomCode }}</div>
+                    <div style="font-size:12px;color:var(--muted);">{{ p.datetime }} · {{ p.receiver }}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-weight:700;font-size:14px;">{{ p.amountF }}</div>
+                    <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:{{ p.statusBg }};color:{{ p.statusColor }};">{{ p.statusLabel }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ REPORT ============ -->
+      <sc-if value="{{ isReport }}">
+        <div style="max-width:1120px;margin:0 auto;animation:fadeUp .3s ease;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:20px;">
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;">
+              <div style="font-size:13px;color:var(--muted);">ລາຍຮັບເດືອນນີ້</div>
+              <div style="font-size:24px;font-weight:800;color:#16A34A;margin-top:8px;">{{ repIncomeF }}</div>
+            </div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;">
+              <div style="font-size:13px;color:var(--muted);">ຄ່າຄ້າງຈ່າຍ</div>
+              <div style="font-size:24px;font-weight:800;color:#D97706;margin-top:8px;">{{ repOverdueF }}</div>
+            </div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;">
+              <div style="font-size:13px;color:var(--muted);">ໜ່ວຍໄຟລວມ</div>
+              <div style="font-size:24px;font-weight:800;color:{{ accentText }};margin-top:8px;">{{ repUnits }} ໜ່ວຍ</div>
+            </div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+              <h3 style="margin:0;font-size:15px;font-weight:700;">🧾 ໃບລາຍງານປະຈຳເດືອນ</h3>
+              <div style="display:flex;gap:8px;">
+                <select value="{{ reportMonth }}" onChange="{{ onReportMonth }}" style="padding:9px 12px;border:1px solid var(--border);border-radius:11px;font-size:14px;font-weight:600;background:var(--card);">
+                  <sc-for list="{{ monthOptions }}" as="o" hint-placeholder-count="4">
+                    <option value="{{ o.value }}">{{ o.label }}</option>
+                  </sc-for>
+                </select>
+                <button onClick="{{ onPrintReport }}" style="{{ btnSecondary }}">🖨️ ພິມ</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              <sc-for list="{{ reportBuildingTabs }}" as="t" hint-placeholder-count="5">
+                <button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px;">
+              <sc-for list="{{ monthByBuilding }}" as="b" hint-placeholder-count="4">
+                <div style="border:1px solid var(--border);border-radius:11px;padding:12px;">
+                  <div style="font-size:12px;color:var(--muted);">{{ b.name }} · {{ b.cnt }} ລາຍການ</div>
+                  <div style="font-weight:700;font-size:15px;margin-top:4px;">{{ b.sumF }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:14px;padding:20px;">
+              <div style="display:flex;justify-content:space-between;align-items:start;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:16px;">
+                <div>
+                  <div style="font-weight:800;font-size:16px;">{{ propertyNameR }}</div>
+                  <div style="font-size:13px;color:var(--muted);">ສະຫຼຸບການເງິນ · {{ repMonthLabel }}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:12px;color:var(--muted);">ຮັບເງິນລວມ</div>
+                  <div style="font-size:22px;font-weight:800;color:#16A34A;">{{ monthReceivedF }}</div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+                <div style="background:var(--panel);border-radius:10px;padding:12px;"><div style="font-size:12px;color:var(--muted);">ຈຳນວນລາຍການ</div><div style="font-weight:700;font-size:16px;margin-top:4px;">{{ monthCount }}</div></div>
+                <div style="background:#ECFDF5;border-radius:10px;padding:12px;"><div style="font-size:12px;color:var(--muted);">💵 ເງິນສົດ</div><div style="font-weight:700;font-size:16px;margin-top:4px;color:#16A34A;">{{ monthCashF }}</div></div>
+                <div style="background:{{ accentSoft }};border-radius:10px;padding:12px;"><div style="font-size:12px;color:var(--muted);">🏦 ໂອນ</div><div style="font-weight:700;font-size:16px;margin-top:4px;color:{{ accent }};">{{ monthTransferF }}</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:80px 1.6fr 1fr 1fr;gap:10px;padding:10px 12px;background:var(--panel);border-radius:10px;font-size:12px;font-weight:700;color:var(--muted);">
+                <div>ຫ້ອງ</div><div>ຜູ້ເຊົ່າ</div><div>ວັນທີ</div><div style="text-align:right;">ຈຳນວນ</div>
+              </div>
+              <sc-for list="{{ monthReportRows }}" as="p" hint-placeholder-count="4">
+                <div style="display:grid;grid-template-columns:80px 1.6fr 1fr 1fr;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);align-items:center;font-size:14px;">
+                  <div style="font-weight:700;">{{ p.roomCode }}</div>
+                  <div style="color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.tenantName }}</div>
+                  <div style="color:var(--muted);font-size:13px;">{{ p.datetime }}</div>
+                  <div style="text-align:right;font-weight:600;">{{ p.amountF }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px;">
+            <h3 style="margin:0 0 20px;font-size:15px;font-weight:700;">📊 ລາຍຮັບ 6 ເດືອນຫຼ້າສຸດ</h3>
+            <div style="display:flex;align-items:flex-end;gap:16px;height:200px;padding-top:10px;">
+              <sc-for list="{{ chartMonths }}" as="m" hint-placeholder-count="6">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:8px;">
+                  <div style="font-size:11px;font-weight:700;color:var(--muted2);">{{ m.amountF }}</div>
+                  <div style="width:100%;max-width:56px;background:{{ m.barBg }};border-radius:8px 8px 0 0;height:{{ m.h }};transition:height .4s ease;"></div>
+                  <div style="font-size:12px;color:var(--muted);">{{ m.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;">
+            <h3 style="margin:0 0 16px;font-size:15px;font-weight:700;">ລາຍຮັບຕາມຕຶກ</h3>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <sc-for list="{{ buildingBreakdown }}" as="b" hint-placeholder-count="4">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="font-weight:600;">{{ b.name }}</span><span style="color:var(--muted2);">{{ b.incomeF }}</span></div>
+                  <div style="height:10px;background:var(--line);border-radius:6px;overflow:hidden;"><div style="height:100%;width:{{ b.w }};background:{{ b.barBg }};border-radius:6px;"></div></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ SETTINGS ============ -->
+      <sc-if value="{{ isSettings }}">
+        <div style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px;animation:fadeUp .3s ease;">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;">
+            <h3 style="margin:0 0 16px;font-size:15px;font-weight:700;">🎨 ຮູບແບບໜ້າຈໍ</h3>
+            <div style="display:flex;gap:12px;">
+              <button onClick="{{ onLight }}" style="{{ lightBtnStyle }}">
+                <div style="font-size:26px;margin-bottom:6px;">☀️</div>
+                <div style="font-weight:600;font-size:14px;">ໂໝດສະຫວ່າງ</div>
+              </button>
+              <button onClick="{{ onDark }}" style="{{ darkBtnStyle }}">
+                <div style="font-size:26px;margin-bottom:6px;">🌙</div>
+                <div style="font-weight:600;font-size:14px;">ໂໝດມືດ</div>
+              </button>
+            </div>
+          </div>
+
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;">
+            <h3 style="margin:0 0 16px;font-size:15px;font-weight:700;">💰 ຕັ້ງລາຄາ</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div>
+                <label style="{{ lblStyle }}">ລາຄາໄຟ (ຕໍ່ໜ່ວຍ)</label>
+                <input type="number" value="{{ elecPriceVal }}" onChange="{{ onElecPrice }}" onInput="{{ onElecPrice }}" style="{{ inputStyle }}">
+              </div>
+              <div>
+                <label style="{{ lblStyle }}">ຄ່າເຊົ່າຕັ້ງຕົ້ນ</label>
+                <input type="number" value="{{ defaultRentVal }}" onChange="{{ onDefaultRent }}" onInput="{{ onDefaultRent }}" style="{{ inputStyle }}">
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;">
+            <h3 style="margin:0 0 16px;font-size:15px;font-weight:700;">👤 ຂໍ້ມູນ Admin</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div>
+                <label style="{{ lblStyle }}">ຊື່</label>
+                <input value="{{ adminNameVal }}" onChange="{{ onAdminName }}" onInput="{{ onAdminName }}" style="{{ inputStyle }}">
+              </div>
+              <div>
+                <label style="{{ lblStyle }}">ເບີໂທ</label>
+                <input value="{{ adminPhoneVal }}" onChange="{{ onAdminPhone }}" onInput="{{ onAdminPhone }}" style="{{ inputStyle }}">
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;">
+            <h3 style="margin:0 0 16px;font-size:15px;font-weight:700;">💾 ຂໍ້ມູນລະບົບ</h3>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button onClick="{{ onBackup }}" style="{{ btnSecondary }}">⬇️ Backup ຂໍ້ມູນ</button>
+              <button onClick="{{ onRestore }}" style="{{ btnSecondary }}">⬆️ Restore</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </main>
+  </div>
+
+  <!-- ============ MODAL ============ -->
+  <sc-if value="{{ modalOpen }}">
+    <div onClick="{{ onCloseModal }}" style="position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;">
+      <div onClick="{{ stop }}" style="background:var(--card);border-radius:20px;width:100%;max-width:440px;padding:24px;animation:pop .2s ease;box-shadow:0 20px 60px rgba(0,0,0,.25);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <h3 style="margin:0;font-size:17px;font-weight:800;">{{ modalTitle }}</h3>
+          <button onClick="{{ onCloseModal }}" style="width:32px;height:32px;border:none;background:var(--line);border-radius:9px;font-size:16px;cursor:pointer;">✕</button>
+        </div>
+
+        <sc-if value="{{ isRoomModal }}">
+          <label style="{{ lblStyle }}">ເລກຫ້ອງ</label>
+          <input value="{{ form.code }}" onChange="{{ fh.code }}" onInput="{{ fh.code }}" style="{{ inputStyle }}">
+          <label style="{{ lblStyle }};margin-top:12px;">ສະຖານະ</label>
+          <select value="{{ form.status }}" onChange="{{ fh.status }}" style="{{ inputStyle }}">
+            <option value="vacant">🟢 ວ່າງ</option>
+            <option value="occupied">🔵 ກຳລັງເຊົ່າ</option>
+          </select>
+          <label style="{{ lblStyle }};margin-top:12px;">ຄ່າເຊົ່າ (₭)</label>
+          <input type="number" value="{{ form.rent }}" onChange="{{ fh.rent }}" onInput="{{ fh.rent }}" style="{{ inputStyle }}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+            <div>
+              <label style="{{ lblStyle }}">ປະເພດຫ້ອງ</label>
+              <select value="{{ form.type }}" onChange="{{ fh.type }}" style="{{ inputStyle }}">
+                <option value="normal">ຫ້ອງທຳມະດາ</option>
+                <option value="ac">❄️ ຫ້ອງແອ</option>
+              </select>
+            </div>
+            <div>
+              <label style="{{ lblStyle }}">ຄ່າໄຟ ຜູ້ຈ່າຍ</label>
+              <div style="display:flex;gap:6px;">
+                <button onClick="{{ fh.elecTenant }}" style="{{ roomElecTenantStyle }}">ຜູ້ເຊົ່າ</button>
+                <button onClick="{{ fh.elecOwnerPay }}" style="{{ roomElecOwnerStyle }}">ເຈົ້າຂອງ</button>
+              </div>
+            </div>
+          </div>
+          <div style="border-top:1px dashed var(--border);margin-top:16px;padding-top:14px;">
+            <div style="font-size:13px;font-weight:700;color:{{ accentText }};margin-bottom:12px;">👤 ຂໍ້ມູນຜູ້ເຊົ່າ (ຖ້າມີ)</div>
+            <label style="{{ lblStyle }}">ຊື່ຜູ້ເຊົ່າ</label>
+            <input value="{{ form.tenant }}" onChange="{{ fh.tenant }}" onInput="{{ fh.tenant }}" style="{{ inputStyle }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+              <div>
+                <label style="{{ lblStyle }}">ເບີໂທ</label>
+                <input value="{{ form.phone }}" onChange="{{ fh.phone }}" onInput="{{ fh.phone }}" style="{{ inputStyle }}">
+              </div>
+              <div>
+                <label style="{{ lblStyle }}">ວັນທີເຂົ້າພັກ</label>
+                <input type="date" value="{{ form.moveIn }}" onChange="{{ fh.moveIn }}" style="{{ inputStyle }}">
+              </div>
+            </div>
+          </div>
+          <sc-if value="{{ canDeleteRoom }}">
+            <button onClick="{{ onDeleteRoomModal }}" style="width:100%;margin-top:16px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border:1px solid #FECACA;border-radius:12px;color:#DC2626;font-weight:600;font-size:14px;cursor:pointer;background:#FEF2F2;">🗑️ ລົບຫ້ອງນີ້</button>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ isBuildingModal }}">
+          <label style="{{ lblStyle }}">ຊື່ຕຶກ</label>
+          <input value="{{ form.name }}" onChange="{{ fh.name }}" onInput="{{ fh.name }}" style="{{ inputStyle }}">
+          <label style="{{ lblStyle }};margin-top:12px;">ທີ່ຢູ່</label>
+          <input value="{{ form.address }}" onChange="{{ fh.address }}" onInput="{{ fh.address }}" style="{{ inputStyle }}">
+        </sc-if>
+
+        <sc-if value="{{ isTenantModal }}">
+          <label style="{{ lblStyle }}">ຊື່</label>
+          <input value="{{ form.name }}" onChange="{{ fh.name }}" onInput="{{ fh.name }}" style="{{ inputStyle }}">
+          <label style="{{ lblStyle }};margin-top:12px;">ເບີໂທ</label>
+          <input value="{{ form.phone }}" onChange="{{ fh.phone }}" onInput="{{ fh.phone }}" style="{{ inputStyle }}">
+          <label style="{{ lblStyle }};margin-top:12px;">ຫ້ອງທີ່ເຊົ່າ</label>
+          <input value="{{ form.roomCode }}" onChange="{{ fh.roomCode }}" onInput="{{ fh.roomCode }}" style="{{ inputStyle }}">
+          <label style="{{ lblStyle }};margin-top:12px;">ວັນເຂົ້າເຊົ່າ</label>
+          <input type="date" value="{{ form.moveIn }}" onChange="{{ fh.moveIn }}" style="{{ inputStyle }}">
+        </sc-if>
+
+        <sc-if value="{{ isBillModal }}">
+          <div id="bill-print" style="border:1px solid var(--border);border-radius:14px;padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:start;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;">
+              <div>
+                <div style="font-weight:800;font-size:15px;">{{ billDetail.propertyName }}</div>
+                <div style="font-size:12px;color:var(--muted);">ໃບບິນ · {{ billDetail.no }}</div>
+              </div>
+              <span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:7px;background:{{ billDetail.statusBg }};color:{{ billDetail.statusColor }};height:fit-content;">{{ billDetail.statusLabel }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:var(--muted);">ຫ້ອງ</span><span style="font-weight:700;">{{ billDetail.roomCode }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:var(--muted);">ຜູ້ເຊົ່າ</span><span style="font-weight:600;">{{ billDetail.tenantName }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:var(--muted);">ເບີໂທ</span><span style="font-weight:600;">{{ billDetail.phone }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px;"><span style="color:var(--muted);">ວັນທີອອກບິນ</span><span style="font-weight:600;">📅 {{ billDetail.issueDate }}</span></div>
+            <div style="border-top:1px dashed var(--border);padding-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:var(--muted);">ຄ່າເຊົ່າຫ້ອງ</span><span style="font-weight:600;">{{ billDetail.rentF }}</span></div>
+              <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="color:#92400E;">⚡ ເລກໄຟເດືອນກ່ອນ</span><span style="font-weight:600;">{{ billDetail.meterOldText }}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="color:#92400E;">⚡ ເລກໄຟເດືອນນີ້</span><span style="font-weight:600;">{{ billDetail.meterNewText }}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px dashed #FDE68A;padding-top:5px;"><span style="color:#92400E;">ໃຊ້ໄປ ({{ billDetail.unitPriceText }})</span><span style="font-weight:700;color:#B45309;">{{ billDetail.unitsText }}</span></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px;"><span style="color:var(--muted);">ຄ່າໄຟລວມ</span><span style="font-weight:600;">{{ billDetail.elecF }}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:{{ accentSoft }};padding:12px 14px;border-radius:12px;"><span style="font-weight:700;color:{{ accent }};">ລວມທັງໝົດ</span><span style="font-weight:800;font-size:20px;color:{{ accent }};">{{ billDetail.totalF }}</span></div>
+            </div>
+            <sc-if value="{{ billDetail.paid }}">
+              <div style="border-top:1px dashed var(--border);margin-top:12px;padding-top:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:var(--muted);">🕒 ຈ່າຍວັນທີ</span><span style="font-weight:600;">{{ billDetail.payDatetime }}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:14px;"><span style="color:var(--muted);">👤 ຜູ້ຮັບເງິນ</span><span style="font-weight:600;">{{ billDetail.payReceiver }}</span></div>
+              </div>
+            </sc-if>
+          </div>
+          <div class="no-print" style="display:flex;gap:10px;margin-top:18px;">
+            <a href="{{ billDetail.waLink }}" target="_blank" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border-radius:12px;background:#25D366;color:#fff;font-weight:600;font-size:14px;text-decoration:none;">💬 ສົ່ງ WhatsApp</a>
+            <button onClick="{{ onPrintBill }}" style="{{ btnSecondary }}">🖨️ ພິມ</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showModalFooter }}">
+          <div style="display:flex;gap:10px;margin-top:22px;">
+            <button onClick="{{ onCloseModal }}" style="flex:1;{{ btnSecondary }}">ຍົກເລີກ</button>
+            <button onClick="{{ onSaveModal }}" style="flex:1;{{ btnPrimary }}">ບັນທຶກ</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}">
+    <div style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:12px 22px;border-radius:12px;font-size:14px;font-weight:600;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:fadeUp .25s ease;">{{ toast }}</div>
+  </sc-if>
+
+  <sc-if value="{{ confirmOpen }}">
+    <div onClick="{{ onConfirmNo }}" style="position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;">
+      <div onClick="{{ stop }}" style="background:var(--card);border-radius:20px;width:100%;max-width:380px;padding:24px;animation:pop .18s ease;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center;">
+        <div style="font-size:40px;margin-bottom:8px;">⚠️</div>
+        <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">{{ confirmTitle }}</h3>
+        <p style="margin:0 0 20px;font-size:14px;color:var(--muted);line-height:1.5;white-space:pre-line;">{{ confirmMessage }}</p>
+        <div style="display:flex;gap:10px;">
+          <button onClick="{{ onConfirmNo }}" style="flex:1;{{ btnSecondary }}">ຍົກເລີກ</button>
+          <button onClick="{{ onConfirmYes }}" style="{{ confirmBtnStyle }}">{{ confirmBtnLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:860},&quot;propertyName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;ຫໍພັກ ອິນທະຣາ&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;ທົ່ວໄປ&quot;},&quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:[&quot;#1B2A44&quot;,&quot;#EEF1F6&quot;],&quot;options&quot;:[[&quot;#1B2A44&quot;,&quot;#EEF1F6&quot;],[&quot;#2563EB&quot;,&quot;#EFF6FF&quot;],[&quot;#0D9488&quot;,&quot;#ECFDF5&quot;],[&quot;#A97B3C&quot;,&quot;#FBF3E6&quot;]],&quot;tsType&quot;:&quot;string[]&quot;,&quot;section&quot;:&quot;ຮູບແບບ&quot;},&quot;defaultPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dashboard&quot;,&quot;options&quot;:[&quot;dashboard&quot;,&quot;buildings&quot;,&quot;rooms&quot;,&quot;tenants&quot;,&quot;invoice&quot;,&quot;payment&quot;,&quot;report&quot;,&quot;settings&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;ທົ່ວໄປ&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const names = ['ທ້າວ ບຸນມີ','ນາງ ຄຳໃສ','ທ້າວ ສີສະຫວາດ','ນາງ ວັນນະສອນ','ທ້າວ ໄຊຍະສິດ','ນາງ ມະນີວັນ','ທ້າວ ພອນສະຫວັນ','ນາງ ແສງເດືອນ','ທ້າວ ສົມສະໜຸກ','ນາງ ດາລາວັນ','ທ້າວ ຄຳຕັນ','ນາງ ນ້ອຍ','ທ້າວ ວິໄລ','ນາງ ຈັນທະລາ','ທ້າວ ອຸ່ນແກ້ວ'];
+    const buildings = [
+      {id:'A',name:'ຕຶກ A',address:'ບ້ານ ໂພນສີນວນ, ນະຄອນຫຼວງ'},
+      {id:'B',name:'ຕຶກ B',address:'ບ້ານ ໂພນສີນວນ, ນະຄອນຫຼວງ'},
+      {id:'C',name:'ຕຶກ C',address:'ບ້ານ ໜອງບອນ, ໄຊເສດຖາ'},
+      {id:'D',name:'ຕຶກ D',address:'ບ້ານ ໜອງບອນ, ໄຊເສດຖາ'},
+    ];
+    const rentBy = {A:1200000,B:1000000,C:900000,D:1500000};
+    const rooms = []; const tenants = []; let i = 0; let tid = 1;
+    const pad = n => String(n).padStart(2,'0');
+    buildings.forEach(b => {
+      for (let n=1;n<=11;n++){
+        const code = b.id + pad(n);
+        const status = i%5===0 ? 'vacant' : 'occupied';
+        const meterOld = 1200 + i*13;
+        const meterNew = meterOld + (status==='vacant' ? 0 : 38 + (i%9)*9);
+        let tenantId = null;
+        if (status !== 'vacant') {
+          const t = {id:tid++, name:names[i%names.length], phone:'020 5'+String(500+i).slice(-3)+' '+String(1000+i*7).slice(-4), roomCode:code, moveIn:'2024-'+pad(1+(i%12))+'-'+pad(1+(i%27))};
+          tenants.push(t); tenantId = t.id;
+        }
+        const type = (n % 3 === 0) ? 'ac' : 'normal';
+        const rent = rentBy[b.id] + (type === 'ac' ? 300000 : 0);
+        const elecOwner = (n % 7 === 0);
+        rooms.push({id:code, building:b.id, number:pad(n), code, status, rent, type, elecOwner, meterOld, meterNew, tenantId});
+        i++;
+      }
+    });
+    const firstOcc = rooms.find(r => r.status!=='vacant');
+    this.state = {
+      page: props.defaultPage || 'dashboard',
+      activeBuilding: 'A',
+      isMobile: false, drawerOpen: false,
+      buildings, rooms, tenants,
+      invoices: [
+        {no:'INV-2607-A05', roomCode:'A05', total:1257000, status:'unpaid', issueDate:'01/07/2026'},
+        {no:'INV-2606-A02', roomCode:'A02', total:1436000, status:'paid'},
+        {no:'INV-2606-B03', roomCode:'B03', total:1187000, status:'paid'},
+        {no:'INV-2606-D01', roomCode:'D01', total:1712000, status:'paid'},
+      ],
+      payments: [
+        {id:1, roomCode:'A03', tenantName:'ທ້າວ ສີສະຫວາດ', amount:1257000, method:'cash', receiver:'ທ້າວ ສົມພອນ', datetime:'02/07/2026 09:20', status:'paid', monthKey:'2026-07'},
+        {id:2, roomCode:'C04', tenantName:'ນາງ ມະນີວັນ', amount:957000, method:'transfer', receiver:'ທ້າວ ສົມພອນ', datetime:'01/07/2026 14:05', status:'paid', monthKey:'2026-07'},
+        {id:3, roomCode:'A02', tenantName:'ນາງ ຄຳໃສ', amount:1436000, method:'transfer', receiver:'ທ້າວ ສົມພອນ', datetime:'03/06/2026 09:14', status:'paid', monthKey:'2026-06'},
+        {id:4, roomCode:'B03', tenantName:'ນາງ ວັນນະສອນ', amount:1187000, method:'cash', receiver:'ທ້າວ ສົມພອນ', datetime:'01/06/2026 16:40', status:'paid', monthKey:'2026-06'},
+        {id:5, roomCode:'D01', tenantName:'ນາງ ແສງເດືອນ', amount:1712000, method:'transfer', receiver:'ທ້າວ ສົມພອນ', datetime:'02/06/2026 10:30', status:'paid', monthKey:'2026-06'},
+        {id:6, roomCode:'A02', tenantName:'ນາງ ຄຳໃສ', amount:1420000, method:'cash', receiver:'ທ້າວ ສົມພອນ', datetime:'04/05/2026 11:00', status:'paid', monthKey:'2026-05'},
+        {id:7, roomCode:'B03', tenantName:'ນາງ ວັນນະສອນ', amount:1170000, method:'transfer', receiver:'ທ້າວ ສົມພອນ', datetime:'02/05/2026 15:20', status:'paid', monthKey:'2026-05'},
+      ],
+      settings: {elecPrice:1500, defaultRent:1000000, adminName:'ທ້າວ ສົມພອນ', adminPhone:'020 5555 1234'},
+      invRoomCode: firstOcc ? firstOcc.code : '', invMeterNew: firstOcc ? firstOcc.meterNew : 0,
+      payRoomCode: firstOcc ? firstOcc.code : '', payMethod: 'cash', payReceiver: 'ທ້າວ ສົມພອນ',
+      reportMonth: '2026-07', payFilterMonth: 'all', reportBuilding: 'all', paySearch: '', tenantSearch: '', dark: false,
+      modal: null, form: {}, toast: '',
+    };
+    this._pages = [
+      {key:'dashboard', label:'ໜ້າຫຼັກ', icon:'🏢'},
+      {key:'buildings', label:'ຕຶກ', icon:'🏬'},
+      {key:'rooms', label:'ຫ້ອງ', icon:'🏠'},
+      {key:'tenants', label:'ຜູ້ເຊົ່າ', icon:'👤'},
+      {key:'invoice', label:'ບິນ', icon:'🧾'},
+      {key:'payment', label:'ຊຳລະ', icon:'💳'},
+      {key:'report', label:'ລາຍງານ', icon:'📊'},
+      {key:'settings', label:'ຕັ້ງຄ່າ', icon:'⚙️'},
+    ];
+    this._months = [
+      {key:'2026-07', label:'ກໍລະກົດ 2026'},
+      {key:'2026-06', label:'ມິຖຸນາ 2026'},
+      {key:'2026-05', label:'ພຶດສະພາ 2026'},
+      {key:'2026-04', label:'ເມສາ 2026'},
+    ];
+  }
+
+  componentDidMount() {
+    this._onResize = () => this.setState({isMobile: window.innerWidth < 860});
+    this._onResize();
+    window.addEventListener('resize', this._onResize);
+    this.syncTheme();
+  }
+  componentDidUpdate(){ this.syncTheme(); }
+  syncTheme(){ try{ document.body.dataset.theme = this.state.dark ? 'dark' : 'light'; }catch(e){} }
+  componentWillUnmount() { window.removeEventListener('resize', this._onResize); clearTimeout(this._t); }
+
+  fmt(n){ return Number(n||0).toLocaleString('en-US') + ' ₭'; }
+  showToast(msg){ this.setState({toast:msg}); clearTimeout(this._t); this._t = setTimeout(()=>this.setState({toast:''}), 2400); }
+  setPage(p){ this.setState({page:p, drawerOpen:false}); }
+  setField(name){ return e => { const v = e.target.value; this.setState(s => ({form:{...s.form,[name]:v}})); }; }
+
+  tenantName(room){ if(!room||room.status==='vacant') return '— ວ່າງ —'; const t=this.state.tenants.find(x=>x.id===room.tenantId); return t?t.name:'ຜູ້ເຊົ່າ'; }
+  elecCost(r){ if(r && r.elecOwner) return 0; const u=Math.max(0,(r.meterNew||0)-(r.meterOld||0)); return u*this.state.settings.elecPrice; }
+  roomTotal(r){ return r.rent + this.elecCost(r); }
+
+  openModal(type, form){ this.setState({modal:type, form}); }
+  closeModal(){ this.setState({modal:null, form:{}}); }
+  openBill(data){
+    const r=this.state.rooms.find(x=>x.code===data.roomCode);
+    const set=this.state.settings;
+    const rent=r?r.rent:0;
+    const meterOld=r?(r.meterOld||0):0;
+    const meterNew=r?(r.meterNew||0):0;
+    const units=Math.max(0,meterNew-meterOld);
+    const owner=!!(r&&r.elecOwner);
+    const elec=owner?0:units*set.elecPrice;
+    const total=(data.total!=null)?data.total:(rent+elec);
+    const tenant=r?this.state.tenants.find(t=>t.id===r.tenantId):null;
+    const name=data.tenantName||(tenant?tenant.name:'ຜູ້ເຊົ່າ');
+    const phone=(tenant&&tenant.phone)?tenant.phone:'';
+    const digits=(phone||'').replace(/\D/g,'').replace(/^0/,'');
+    const wphone=digits?('856'+digits):'';
+    const propertyName=this.props.propertyName||'ຫໍພັກ ອິນທະຣາ';
+    const paid=data.status==='paid';
+    const issueDate=data.issueDate||new Date().toLocaleDateString('en-GB');
+    const nf=n=>Number(n||0).toLocaleString('en-US');
+    const msg='ໃບບິນຄ່າເຊົ່າ '+data.no+'\n'+propertyName+'\nຫ້ອງ: '+data.roomCode+(r?(r.type==='ac'?' (ຫ້ອງແອ)':''):'')+'\nຜູ້ເຊົ່າ: '+name+'\nວັນທີອອກບິນ: '+issueDate+'\nຄ່າເຊົ່າ: '+this.fmt(rent)+'\nໄຟເກົ່າ: '+nf(meterOld)+' → ໄຟໃໝ່: '+nf(meterNew)+' = '+units+' ໜ່ວຍ\nຄ່າໄຟ: '+(owner?'ເຈົ້າຂອງຈ່າຍ':this.fmt(elec))+'\nລວມທັງໝົດ: '+this.fmt(total)+'\n'+(paid?('ສະຖານະ: ຈ່າຍແລ້ວ ✓\nຈ່າຍວັນທີ: '+(data.datetime||'')+'\nຜູ້ຮັບເງິນ: '+(data.receiver||'')):'ກະລຸນາຊຳລະ. ຂອບໃຈ.');
+    const waLink=(wphone?('https://wa.me/'+wphone):'https://wa.me/')+'?text='+encodeURIComponent(msg);
+    this.setState({modal:'bill', billDetail:{no:data.no, roomCode:data.roomCode, tenantName:name, phone:phone||'—',
+      rentF:this.fmt(rent), elecF:owner?'ເຈົ້າຂອງຈ່າຍ':this.fmt(elec), elecOwner:owner, typeLabel:r?(r.type==='ac'?'❄️ ຫ້ອງແອ':'ຫ້ອງທຳມະດາ'):'', meterOldText:nf(meterOld), meterNewText:nf(meterNew),
+      unitsText:units+' ໜ່ວຍ', unitPriceText:this.fmt(set.elecPrice)+'/ໜ່ວຍ', totalF:this.fmt(total), issueDate,
+      paid, statusLabel:paid?'ຈ່າຍແລ້ວ':'ບໍ່ທັນຈ່າຍ', statusColor:paid?'#16A34A':'#DC2626', statusBg:paid?'#ECFDF5':'#FEF2F2',
+      payDatetime:data.datetime||'—', payReceiver:data.receiver||'—', waLink, propertyName}});
+  }
+
+  nextCode(b){ const nums=this.state.rooms.filter(r=>r.building===b).map(r=>parseInt(r.number)); const mx=nums.length?Math.max(...nums):0; return b+String(mx+1).padStart(2,'0'); }
+
+  saveModal(){
+    const {modal, form} = this.state;
+    if (modal==='room'){
+      this.setState(s => {
+        let rooms = s.rooms.slice(); let tenants = s.tenants.slice();
+        const idx = rooms.findIndex(r=>r.id===form.id);
+        let tenantId = null;
+        const nm = (form.tenant||'').trim();
+        if (form.status!=='vacant' && nm){
+          let t = tenants.find(x=>x.roomCode===form.code);
+          if (t){ t={...t,name:nm,phone:form.phone||t.phone,moveIn:form.moveIn||t.moveIn}; tenants=tenants.map(x=>x.roomCode===form.code?t:x); }
+          else { t={id:Date.now(),name:nm,phone:form.phone||'020 ',roomCode:form.code,moveIn:form.moveIn||new Date().toISOString().slice(0,10)}; tenants.push(t); }
+          tenantId=t.id;
+        }
+        const room={id:form.id||form.code, building:form.building, number:String(form.code).replace(/\D/g,'').slice(-2), code:form.code, status:form.status, rent:Number(form.rent)||0, type:form.type||'normal', elecOwner:!!form.elecOwner, meterOld:form.meterOld||1200, meterNew:form.meterNew||1200, tenantId};
+        if (idx>=0) rooms[idx]=room; else rooms.push(room);
+        return {rooms, tenants, modal:null, form:{}};
+      });
+      this.showToast('ບັນທຶກຫ້ອງແລ້ວ ✓');
+    } else if (modal==='building'){
+      this.setState(s => {
+        let bs=s.buildings.slice(); const idx=bs.findIndex(b=>b.id===form.id);
+        if(idx>=0) bs[idx]={...bs[idx],name:form.name,address:form.address};
+        else { const id=String.fromCharCode(65+bs.length); bs.push({id,name:form.name||('ຕຶກ '+id),address:form.address||''}); }
+        return {buildings:bs, modal:null, form:{}};
+      });
+      this.showToast('ບັນທຶກຕຶກແລ້ວ ✓');
+    } else if (modal==='tenant'){
+      this.setState(s => {
+        let ts=s.tenants.slice(); const idx=ts.findIndex(t=>t.id===form.id);
+        if(idx>=0) ts[idx]={...ts[idx],name:form.name,phone:form.phone,roomCode:form.roomCode,moveIn:form.moveIn};
+        else ts.push({id:Date.now(),name:form.name,phone:form.phone,roomCode:form.roomCode,moveIn:form.moveIn});
+        return {tenants:ts, modal:null, form:{}};
+      });
+      this.showToast('ບັນທຶກຜູ້ເຊົ່າແລ້ວ ✓');
+    }
+  }
+
+  askConfirm(title, message, onConfirm, danger){ this.setState({confirm:{title, message, danger:!!danger}, _onConfirm:onConfirm}); }
+  runConfirm(){ const fn=this.state._onConfirm; this.setState({confirm:null, _onConfirm:null}); if(fn) fn(); }
+  cancelConfirm(){ this.setState({confirm:null, _onConfirm:null}); }
+
+  deleteRoom(code){ this.askConfirm('ລົບຫ້ອງ '+code+'?', 'ຂໍ້ມູນຫ້ອງ '+code+' ຈະຖືກລົບຖາວອນ. ຢືນຢັນບໍ່?', ()=>{ this.setState(s=>({rooms:s.rooms.filter(r=>r.code!==code), modal:null})); this.showToast('ລຶບຫ້ອງແລ້ວ'); }, true); }
+  deleteBuilding(id){ this.askConfirm('ລົບຕຶກ '+id+'?', 'ຕຶກ '+id+' ພ້ອມທຸກຫ້ອງໃນຕຶກຈະຖືກລົບຖາວອນ. ຢືນຢັນບໍ່?', ()=>{ this.setState(s=>({buildings:s.buildings.filter(b=>b.id!==id), rooms:s.rooms.filter(r=>r.building!==id)})); this.showToast('ລຶບຕຶກແລ້ວ'); }, true); }
+  deleteTenant(id){ this.setState(s=>({tenants:s.tenants.filter(t=>t.id!==id)})); this.showToast('ລຶບຜູ້ເຊົ່າແລ້ວ'); }
+
+  createInvoice(){
+    const r=this.state.rooms.find(x=>x.code===this.state.invRoomCode); if(!r) return;
+    const total=r.rent + Math.max(0,(Number(this.state.invMeterNew)||0)-r.meterOld)*this.state.settings.elecPrice;
+    const no='INV-2607-'+r.code;
+    this.setState(s=>({invoices:[{no,roomCode:r.code,total,status:'unpaid',issueDate:new Date().toLocaleDateString('en-GB')}, ...s.invoices]}));
+    this.showToast('ສ້າງບິນ '+no+' (ບໍ່ທັນຈ່າຍ) ✓');
+  }
+  recordPayment(){
+    const r=this.state.rooms.find(x=>x.code===this.state.payRoomCode); if(!r) return;
+    const method=this.state.payMethod==='cash'?'ເງິນສົດ':'ໂອນ';
+    this.askConfirm('ຢືນຢັນການຊຳລະ', 'ຫ້ອງ '+r.code+' · '+this.tenantName(r)+'\nຈຳນວນ: '+this.fmt(this.roomTotal(r))+'\nວິທີ: '+method+'\nຢືນຢັນບັນທຶກການຈ່າຍບໍ່?', ()=>{
+      const p={id:Date.now(), roomCode:r.code, tenantName:this.tenantName(r), amount:this.roomTotal(r), method:this.state.payMethod, receiver:this.state.payReceiver, datetime:new Date().toLocaleString('en-GB').replace(',',''), status:'paid', monthKey:'2026-07'};
+      this.setState(s=>({payments:[p, ...s.payments], invoices:s.invoices.map(iv=>iv.roomCode===r.code&&iv.status==='unpaid'?{...iv,status:'paid'}:iv)}));
+      this.showToast('ບັນທຶກການຈ່າຍແລ້ວ ✓');
+    });
+  }
+  backup(){
+    const data=JSON.stringify({buildings:this.state.buildings,rooms:this.state.rooms,tenants:this.state.tenants}, null, 2);
+    const blob=new Blob([data],{type:'application/json'}); const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='backup-'+Date.now()+'.json'; a.click(); URL.revokeObjectURL(url);
+    this.showToast('ດາວໂຫຼດ Backup ແລ້ວ ✓');
+  }
+
+  renderVals() {
+    const s = this.state;
+    const pal = this.props.accentColor || ['#1B2A44','#EEF1F6'];
+    const accent = pal[0], accentSoft = pal[1];
+    const gold = '#C4924B', goldSoft = '#FBF3E6';
+    const set = this.settings || s.settings;
+    const cur = this._pages.find(p=>p.key===s.page) || this._pages[0];
+    const statusMap = {
+      vacant:{label:'ວ່າງ', dot:'#16A34A', bg:'#ECFDF5', bd:'#A7F3D0'},
+      occupied:{label:'ກຳລັງເຊົ່າ', dot:'#2563EB', bg:'#fff', bd:'var(--border)'},
+      overdue:{label:'ຄ້າງຈ່າຍ', dot:'#D97706', bg:'#FFFBEB', bd:'#FDE68A'},
+    };
+
+    // shared button styles
+    const btnPrimary = `display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border:none;border-radius:12px;color:#fff;font-weight:600;font-size:14px;cursor:pointer;background:${accent};`;
+    const btnPrimarySm = `display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border:none;border-radius:10px;color:#fff;font-weight:600;font-size:13px;cursor:pointer;background:${accent};`;
+    const btnSecondary = `display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border:1px solid var(--border);border-radius:12px;color:var(--ink2);font-weight:600;font-size:14px;cursor:pointer;background:var(--card);`;
+    const btnIcon = `width:40px;height:40px;border:1px solid var(--border);background:var(--card);border-radius:10px;cursor:pointer;font-size:15px;flex:none;`;
+    const btnIconSm = `width:32px;height:32px;border:1px solid var(--border);background:var(--card);border-radius:8px;cursor:pointer;font-size:13px;`;
+    const lblStyle = `display:block;font-size:13px;font-weight:600;color:var(--muted2);margin-bottom:6px;`;
+    const inputStyle = `width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:11px;font-size:14px;background:var(--card);`;
+    const inputDisabled = `width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:11px;font-size:14px;background:var(--panel);color:var(--muted3);`;
+
+    // nav
+    const navItems = this._pages.map(p => {
+      const active = p.key===s.page;
+      return {...p, onClick: ()=>this.setPage(p.key),
+        style: `display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:none;border-radius:12px;font-size:14px;font-weight:${active?'700':'500'};cursor:pointer;text-align:left;transition:.15s;background:${active?accentSoft:'transparent'};color:${active?accent:'var(--muted2)'};`};
+    });
+
+    // nav container styles (responsive)
+    let navStyle, topbarStyle, showOverlay=false;
+    const asideBase = `background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid var(--border);display:flex;flex-direction:column;`;
+    const barBase = `display:flex;align-items:center;gap:12px;background:var(--glass2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;`;
+    if (s.isMobile) {
+      showOverlay = s.drawerOpen;
+      navStyle = s.drawerOpen
+        ? `${asideBase}position:fixed;top:0;left:0;bottom:0;width:270px;z-index:50;box-shadow:0 0 40px rgba(0,0,0,.2);`
+        : `display:none;`;
+      topbarStyle = `${barBase}padding:12px 16px;`;
+    } else {
+      navStyle = `${asideBase}width:250px;flex:none;position:sticky;top:0;height:100vh;`;
+      topbarStyle = `${barBase}padding:16px 24px;`;
+    }
+
+    // dashboard stats
+    const rooms = s.rooms;
+    const vacant = rooms.filter(r=>r.status==='vacant').length;
+    const occupied = rooms.filter(r=>r.status==='occupied').length;
+    const overdue = rooms.filter(r=>r.status==='overdue').length;
+    const monthlyIncome = rooms.filter(r=>r.status!=='vacant').reduce((a,r)=>a+r.rent,0);
+    const cardBase = 'border:1px solid var(--border);border-radius:16px;padding:18px;cursor:pointer;text-align:left;transition:.15s;';
+    const stats = [
+      {label:'ຈຳນວນຕຶກ', value:s.buildings.length, icon:'🏬', iconBg:accentSoft, valColor:'var(--ink)', style:`background:var(--card);${cardBase}`, onClick:()=>this.setPage('buildings')},
+      {label:'ຫ້ອງທັງໝົດ', value:rooms.length, icon:'🏠', iconBg:'#EEF2FF', valColor:'var(--ink)', style:`background:var(--card);${cardBase}`, onClick:()=>this.setPage('rooms')},
+      {label:'ຫ້ອງວ່າງ', value:vacant, icon:'🟢', iconBg:'#ECFDF5', valColor:'#16A34A', style:`background:var(--card);${cardBase}`, onClick:()=>this.setPage('rooms')},
+      {label:'ຫ້ອງກຳລັງເຊົ່າ', value:occupied, icon:'🔵', iconBg:'#EFF6FF', valColor:'#2563EB', style:`background:var(--card);${cardBase}`, onClick:()=>this.setPage('rooms')},
+      {label:'ອັດຕາການເຊົ່າ', value:(rooms.length?Math.round((occupied+overdue)/rooms.length*100):0)+'%', icon:'📈', iconBg:goldSoft, valColor:gold, style:`background:var(--card);${cardBase}`, onClick:()=>this.setPage('rooms')},
+      {label:'ລາຍຮັບເດືອນ', value:this.fmt(monthlyIncome), icon:'💰', iconBg:goldSoft, valColor:gold, style:`background:var(--card);${cardBase};grid-column:span 1;`, onClick:()=>this.setPage('report')},
+    ];
+    const overdueList = rooms.filter(r=>r.status==='overdue').map(r=>({code:r.code, tenantName:this.tenantName(r), amountF:this.fmt(this.roomTotal(r)), onClick:()=>this.setPage('payment')}));
+
+    // buildings
+    const hdrColors = {A:accent, B:gold, C:'#2E4468', D:'#A97B3C'};
+    const buildingCards = s.buildings.map(b=>{
+      const rs = rooms.filter(r=>r.building===b.id);
+      return {id:b.id, name:b.name, address:b.address, total:rs.length,
+        occupied:rs.filter(r=>r.status!=='vacant').length, vacant:rs.filter(r=>r.status==='vacant').length,
+        headerBg:hdrColors[b.id]||accent,
+        onView:()=>this.setState({page:'rooms', activeBuilding:b.id}),
+        onEdit:()=>this.openModal('building',{id:b.id,name:b.name,address:b.address}),
+        onDelete:()=>this.deleteBuilding(b.id)};
+    });
+
+    // rooms
+    const buildingTabs = s.buildings.map(b=>{
+      const active=b.id===s.activeBuilding;
+      return {id:b.id, label:'ຕຶກ '+b.id, onClick:()=>this.setState({activeBuilding:b.id}),
+        style:`padding:9px 18px;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid ${active?accent:'var(--border)'};background:${active?accent:'#fff'};color:${active?'#fff':'var(--muted2)'};`};
+    });
+    const roomCards = rooms.filter(r=>r.building===s.activeBuilding).sort((a,b)=>(parseInt(a.number)||0)-(parseInt(b.number)||0)).map(r=>{
+      const m=statusMap[r.status];
+      return {code:r.code, dot:m.dot, statusLabel:m.label, tenantName:this.tenantName(r), rentF:this.fmt(r.rent),
+        isAc:r.type==='ac', elecFree:!!r.elecOwner,
+        style:`background:${m.bg};border:1px solid ${m.bd};border-radius:14px;padding:16px;cursor:pointer;text-align:left;transition:.15s;`,
+        onClick:()=>{const tn=this.state.tenants.find(x=>x.id===r.tenantId); return this.openModal('room',{id:r.id,building:r.building,code:r.code,status:r.status,rent:r.rent,type:r.type||'normal',elecOwner:!!r.elecOwner,meterOld:r.meterOld,meterNew:r.meterNew,tenant:tn?tn.name:'',phone:tn?tn.phone:'020 ',moveIn:tn?tn.moveIn:new Date().toISOString().slice(0,10)});}};
+    });
+
+    // tenants
+    const tq = (s.tenantSearch||'').trim().toUpperCase();
+    const tenantsFiltered = s.tenants.filter(t=>!tq || (t.roomCode||'').toUpperCase().includes(tq) || (t.name||'').toUpperCase().includes(tq));
+    const tenantRows = tenantsFiltered.map(t=>({...t, initial:(t.name||'?').replace(/^(ທ້າວ|ນາງ)\s*/,'').charAt(0),
+      onView:()=>{const r=s.rooms.find(x=>x.code===t.roomCode); if(r) this.openModal('room',{id:r.id,building:r.building,code:r.code,status:r.status,rent:r.rent,type:r.type||'normal',elecOwner:!!r.elecOwner,meterOld:r.meterOld,meterNew:r.meterNew,tenant:t.name,phone:t.phone,moveIn:t.moveIn}); else this.setState({activeBuilding:(t.roomCode||'A').charAt(0)});}}));
+
+    // invoice / payment shared
+    const occ = rooms.filter(r=>r.status!=='vacant');
+    const occupiedOptions = occ.map(r=>({value:r.code, label:r.code+' · '+this.tenantName(r)}));
+    const invRoom = rooms.find(r=>r.code===s.invRoomCode) || occ[0] || rooms[0];
+    let invCalc = {no:'', tenantName:'', rentF:this.fmt(0), units:0, elecPriceF:this.fmt(set.elecPrice), elecF:this.fmt(0), elecLineLabel:'ຄ່າໄຟ', totalF:this.fmt(0), meterOld:0, meterNew:0, elecOwner:false, elecTenant:true, typeLabel:''};
+    if (invRoom){
+      const units=Math.max(0,(Number(s.invMeterNew)||0)-invRoom.meterOld);
+      const owner=!!invRoom.elecOwner;
+      const elec=owner?0:units*set.elecPrice; const total=invRoom.rent+elec;
+      invCalc={no:'INV-2607-'+invRoom.code, tenantName:this.tenantName(invRoom), rentF:this.fmt(invRoom.rent), units, elecPriceF:this.fmt(set.elecPrice), elecF:owner?'ເຈົ້າຂອງຈ່າຍ':this.fmt(elec), elecLineLabel:owner?'ຄ່າໄຟ (ເຈົ້າຂອງຈ່າຍ)':('ໜ່ວຍໄຟ ('+units+' ໜ່ວຍ × '+this.fmt(set.elecPrice)+')'), totalF:this.fmt(total), meterOld:invRoom.meterOld, meterNew:s.invMeterNew, elecOwner:owner, elecTenant:!owner, typeLabel:invRoom.type==='ac'?'❄️ ຫ້ອງແອ':'ຫ້ອງທຳມະດາ'};
+    }
+    const unpaidInvoices = s.invoices.filter(iv=>iv.status==='unpaid');
+    const invoiceRows = unpaidInvoices.map(iv=>({...iv, totalF:this.fmt(iv.total),
+      onClick:()=>this.openBill({no:iv.no, roomCode:iv.roomCode, total:iv.total, status:iv.status, issueDate:iv.issueDate})}));
+    const unpaidCount = unpaidInvoices.length;
+
+    // electricity
+    const elecRows = rooms.map(r=>{
+      const units=Math.max(0,(r.meterNew||0)-(r.meterOld||0));
+      return {code:r.code, tenantName:this.tenantName(r), meterOld:r.meterOld, meterNew:r.meterNew, units, costF:this.fmt(units*set.elecPrice),
+        onMeter:e=>{const v=Number(e.target.value)||0; this.setState(st=>({rooms:st.rooms.map(x=>x.code===r.code?{...x,meterNew:v}:x)}));}};
+    });
+
+    // payment
+    const payRoom = rooms.find(r=>r.code===s.payRoomCode) || occ[0];
+    const payAmountF = this.fmt(payRoom?this.roomTotal(payRoom):0);
+    const segBase='flex:1;padding:11px;border-radius:11px;font-weight:600;font-size:14px;cursor:pointer;';
+    const payCashStyle = s.payMethod==='cash' ? `${segBase}border:1px solid ${accent};background:${accentSoft};color:${accent};` : `${segBase}border:1px solid var(--border);background:var(--card);color:var(--muted);`;
+    const payTransferStyle = s.payMethod==='transfer' ? `${segBase}border:1px solid ${accent};background:${accentSoft};color:${accent};` : `${segBase}border:1px solid var(--border);background:var(--card);color:var(--muted);`;
+    const payMap={cash:{icon:'💵',bg:'#ECFDF5'}, transfer:{icon:'🏦',bg:accentSoft}};
+    const decoratePay = p => ({...p, amountF:this.fmt(p.amount), methodIcon:payMap[p.method].icon, methodBg:payMap[p.method].bg,
+      statusLabel: p.status==='paid'?'ຈ່າຍແລ້ວ':'ຄ້າງ', statusColor:p.status==='paid'?'#16A34A':'#D97706', statusBg:p.status==='paid'?'#ECFDF5':'#FFFBEB',
+      onClick:()=>this.openBill({no:'INV-'+p.roomCode, roomCode:p.roomCode, total:p.amount, status:p.status, datetime:p.datetime, receiver:p.receiver, tenantName:p.tenantName})});
+    const q = (s.paySearch||'').trim().toUpperCase();
+    const recentPayments = s.payments.slice(0,5).map(decoratePay);
+    const paymentRows = s.payments
+      .filter(p=>s.payFilterMonth==='all'||p.monthKey===s.payFilterMonth)
+      .filter(p=>!q || p.roomCode.toUpperCase().includes(q))
+      .map(decoratePay);
+    const payMonthOptions = [{value:'all', label:'ທຸກເດືອນ'}, ...this._months.map(m=>({value:m.key, label:m.label}))];
+
+    // report
+    const overdueTotal = rooms.filter(r=>r.status==='overdue').reduce((a,r)=>a+this.roomTotal(r),0);
+    const totalUnits = rooms.reduce((a,r)=>a+Math.max(0,(r.meterNew||0)-(r.meterOld||0)),0);
+    const labels=['ກ.ພ','ມ.ນ','ມ.ສ','ພ.ພ','ມິ.ຖ','ກ.ລ']; const factors=[0.82,0.88,0.9,0.94,0.97,1];
+    const maxInc=monthlyIncome||1;
+    const chartMonths = labels.map((l,idx)=>{const v=Math.round(monthlyIncome*factors[idx]); return {label:l, amountF:(v/1000000).toFixed(1)+'M', h:Math.round(v/maxInc*100)+'%', barBg:idx===labels.length-1?accent:'#BFDBFE'};});
+    const bMax=Math.max(1,...s.buildings.map(b=>rooms.filter(r=>r.building===b.id&&r.status!=='vacant').reduce((a,r)=>a+r.rent,0)));
+    const buildingBreakdown = s.buildings.map(b=>{const inc=rooms.filter(r=>r.building===b.id&&r.status!=='vacant').reduce((a,r)=>a+r.rent,0); return {name:b.name, incomeF:this.fmt(inc), w:Math.round(inc/bMax*100)+'%', barBg:hdrColors[b.id]||accent};});
+    // monthly report
+    const monthOptions = this._months.map(m=>({value:m.key, label:m.label}));
+    const repMonthLabel = (this._months.find(m=>m.key===s.reportMonth)||this._months[0]).label;
+    const monthPaysAll = s.payments.filter(p=>p.monthKey===s.reportMonth);
+    const bldgOf = code => (code||'?').charAt(0);
+    const monthPays = monthPaysAll.filter(p=>s.reportBuilding==='all'||bldgOf(p.roomCode)===s.reportBuilding);
+    const monthReceived = monthPays.reduce((a,p)=>a+p.amount,0);
+    const monthCash = monthPays.filter(p=>p.method==='cash').reduce((a,p)=>a+p.amount,0);
+    const monthTransfer = monthPays.filter(p=>p.method==='transfer').reduce((a,p)=>a+p.amount,0);
+    const monthReportRows = monthPays.map(decoratePay);
+    const reportBuildingTabs = [{id:'all',label:'ທັງໝົດ'}, ...s.buildings.map(b=>({id:b.id,label:'ຕຶກ '+b.id}))].map(t=>{
+      const active=t.id===s.reportBuilding;
+      return {id:t.id, label:t.label, onClick:()=>this.setState({reportBuilding:t.id}),
+        style:`padding:7px 14px;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid ${active?accent:'var(--border)'};background:${active?accent:'#fff'};color:${active?'#fff':'var(--muted2)'};`};
+    });
+    const monthByBuilding = s.buildings.map(b=>{
+      const sum=monthPaysAll.filter(p=>bldgOf(p.roomCode)===b.id).reduce((a,p)=>a+p.amount,0);
+      const cnt=monthPaysAll.filter(p=>bldgOf(p.roomCode)===b.id).length;
+      return {id:b.id, name:b.name, sumF:this.fmt(sum), cnt};
+    });
+
+    // settings
+    const themeBtnBase = 'flex:1;padding:16px;border-radius:14px;cursor:pointer;text-align:center;transition:.15s;';
+    const lightBtnStyle = s.dark ? `${themeBtnBase}border:1px solid var(--border);background:var(--panel);color:var(--muted);` : `${themeBtnBase}border:2px solid ${accent};background:${accentSoft};color:${accent};`;
+    const darkBtnStyle = s.dark ? `${themeBtnBase}border:2px solid ${gold};background:rgba(196,146,75,.15);color:${gold};` : `${themeBtnBase}border:1px solid var(--border);background:var(--panel);color:var(--muted);`;
+
+    // modal
+    const fields=['code','status','rent','tenant','name','address','phone','roomCode','moveIn','type'];
+    const fh={}; fields.forEach(k=>fh[k]=this.setField(k));
+    fh.elecTenant=()=>this.setState(st=>({form:{...st.form,elecOwner:false}}));
+    fh.elecOwnerPay=()=>this.setState(st=>({form:{...st.form,elecOwner:true}}));
+    const roomElecTenantStyle = !s.form.elecOwner ? `flex:1;padding:11px;border-radius:11px;font-weight:600;font-size:13px;cursor:pointer;border:2px solid ${accent};background:${accentSoft};color:${accent};` : `flex:1;padding:11px;border-radius:11px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);`;
+    const roomElecOwnerStyle = s.form.elecOwner ? `flex:1;padding:11px;border-radius:11px;font-weight:600;font-size:13px;cursor:pointer;border:2px solid ${gold};background:${goldSoft};color:${gold};` : `flex:1;padding:11px;border-radius:11px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);`;
+    const modalTitles={room: s.form.id?'ແກ້ໄຂຫ້ອງ':'ເພີ່ມຫ້ອງ', building:s.form.id?'ແກ້ໄຂຕຶກ':'ເພີ່ມຕຶກ', tenant:s.form.id?'ແກ້ໄຂຜູ້ເຊົ່າ':'ເພີ່ມຜູ້ເຊົ່າ'};
+
+    return {
+      accent, accentSoft, propertyName: this.props.propertyName || 'ຫໍພັກ ອິນທະຣາ',
+      adminName: set.adminName, navItems, navStyle, topbarStyle, showOverlay,
+      isMobile: s.isMobile, drawerOpen: s.drawerOpen,
+      openDrawer:()=>this.setState({drawerOpen:true}), closeDrawer:()=>this.setState({drawerOpen:false}),
+      currentPageTitle: cur.label, currentPageIcon: cur.icon, monthLabel: 'ກໍລະກົດ 2026',
+      isDashboard:s.page==='dashboard', isBuildings:s.page==='buildings', isRooms:s.page==='rooms',
+      isTenants:s.page==='tenants', isInvoice:s.page==='invoice', isElec:s.page==='electricity',
+      isPayment:s.page==='payment', isReport:s.page==='report', isSettings:s.page==='settings',
+      btnPrimary, btnPrimarySm, btnSecondary, btnIcon, btnIconSm, lblStyle, inputStyle, inputDisabled,
+      // dashboard
+      stats, recentPayments, recentCount:recentPayments.length, goPayment:()=>this.setPage('payment'),
+      // invoice
+      unpaidCount, noUnpaid: unpaidCount===0,
+      // buildings
+      buildingCards, onAddBuilding:()=>this.openModal('building',{name:'',address:''}),
+      // rooms
+      buildingTabs, roomCards, onAddRoom:()=>this.openModal('room',{building:s.activeBuilding, code:this.nextCode(s.activeBuilding), status:'vacant', rent:set.defaultRent, type:'normal', elecOwner:false, tenant:'', phone:'020 ', moveIn:new Date().toISOString().slice(0,10)}),
+      // tenants
+      tenantRows, tenantCount:s.tenants.length, tenantShown:tenantRows.length, noTenants:tenantRows.length===0,
+      tenantSearch:s.tenantSearch, onTenantSearch:e=>this.setState({tenantSearch:e.target.value}),
+      // invoice
+      invoiceCols: s.isMobile ? '1fr' : '1fr 1fr',
+      occupiedOptions, invRoomCode:s.invRoomCode, invMeterNew:s.invMeterNew, invCalc, invoiceRows,
+      meterSlotId:'meter-'+(s.invRoomCode||'x'),
+      onInvRoom:e=>{const r=rooms.find(x=>x.code===e.target.value); this.setState({invRoomCode:e.target.value, invMeterNew:r?r.meterNew:0});},
+      onInvMeter:e=>this.setState({invMeterNew:e.target.value}),
+      onCreateInvoice:()=>this.createInvoice(), onPrint:()=>{this.showToast('ກຳລັງພິມບິນ...'); setTimeout(()=>window.print(),300);},
+      // electricity
+      elecPriceF:this.fmt(set.elecPrice), elecRows, onSaveElec:()=>this.showToast('ບັນທຶກເລກໄຟແລ້ວ ✓'),
+      // payment
+      payOptions:occupiedOptions, payRoomCode:s.payRoomCode, onPayRoom:e=>this.setState({payRoomCode:e.target.value}),
+      payMethod:s.payMethod, onCash:()=>this.setState({payMethod:'cash'}), onTransfer:()=>this.setState({payMethod:'transfer'}),
+      payReceiver:s.payReceiver, onReceiver:e=>this.setState({payReceiver:e.target.value}),
+      payAmountF, payCashStyle, payTransferStyle, paymentRows,
+      payMonthOptions, payFilterMonth:s.payFilterMonth, onPayFilter:e=>this.setState({payFilterMonth:e.target.value}),
+      payHistoryCount: paymentRows.length,
+      paySearch:s.paySearch, onPaySearch:e=>this.setState({paySearch:e.target.value}),
+      payDateTime: new Date().toLocaleString('en-GB').replace(',',''), onRecordPayment:()=>this.recordPayment(),
+      // report
+      repIncomeF:this.fmt(monthlyIncome), repOverdueF:this.fmt(overdueTotal), repUnits:totalUnits.toLocaleString('en-US'),
+      chartMonths, buildingBreakdown,
+      monthOptions, reportMonth:s.reportMonth, repMonthLabel, onReportMonth:e=>this.setState({reportMonth:e.target.value}),
+      monthReceivedF:this.fmt(monthReceived), monthCount:monthPays.length,
+      monthCashF:this.fmt(monthCash), monthTransferF:this.fmt(monthTransfer),
+      monthReportRows, reportBuildingTabs, monthByBuilding,
+      onPrintReport:()=>{this.showToast('ກຳລັງພິມລາຍງານ...'); setTimeout(()=>window.print(),300);},
+      propertyNameR: this.props.propertyName || 'ຫໍພັກ ອິນທະຣາ',
+      // settings
+      lightBtnStyle, darkBtnStyle, elecPriceVal:set.elecPrice, defaultRentVal:set.defaultRent, adminNameVal:set.adminName, adminPhoneVal:set.adminPhone,
+      onElecPrice:e=>this.setState(st=>({settings:{...st.settings,elecPrice:Number(e.target.value)||0}})),
+      onDefaultRent:e=>this.setState(st=>({settings:{...st.settings,defaultRent:Number(e.target.value)||0}})),
+      onAdminName:e=>this.setState(st=>({settings:{...st.settings,adminName:e.target.value}})),
+      onAdminPhone:e=>this.setState(st=>({settings:{...st.settings,adminPhone:e.target.value}})),
+      onBackup:()=>this.backup(), onRestore:()=>this.showToast('ກູ້ຄືນຂໍ້ມູນສຳເລັດ (ຕົວຢ່າງ) ✓'),
+      // modal
+      modalOpen:!!s.modal, isRoomModal:s.modal==='room', isBuildingModal:s.modal==='building', isTenantModal:s.modal==='tenant',
+      isBillModal:s.modal==='bill', billDetail:s.billDetail||{}, showModalFooter:(!!s.modal&&s.modal!=='bill'),
+      onPrintBill:()=>{this.showToast('ກຳລັງພິມບິນ...'); setTimeout(()=>window.print(),300);},
+      modalTitle: s.modal==='bill'?'ລາຍລະອຽດບິນ':(modalTitles[s.modal]||''), form:s.form, fh, onSaveModal:()=>this.saveModal(), onCloseModal:()=>this.closeModal(),
+      canDeleteRoom: s.modal==='room' && !!s.form.id, onDeleteRoomModal:()=>this.deleteRoom(s.form.code),
+      roomElecTenantStyle, roomElecOwnerStyle,
+      stop:e=>e.stopPropagation(), toast:s.toast,
+      themeAttr: s.dark ? 'dark' : 'light', isDark: s.dark, accentText: s.dark ? '#9DBBF2' : accent,
+      onLight:()=>this.setState({dark:false}), onDark:()=>this.setState({dark:true}),
+      confirmOpen:!!s.confirm, confirmTitle:s.confirm?s.confirm.title:'', confirmMessage:s.confirm?s.confirm.message:'',
+      confirmBtnStyle: (s.confirm&&s.confirm.danger) ? `flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border:none;border-radius:12px;color:#fff;font-weight:600;font-size:14px;cursor:pointer;background:#DC2626;` : btnPrimary,
+      confirmBtnLabel: (s.confirm&&s.confirm.danger) ? 'ລົບ' : 'ຢືນຢັນ',
+      onConfirmYes:()=>this.runConfirm(), onConfirmNo:()=>this.cancelConfirm(),
+    };
+  }
+}
+</script>
+</body>
+</html>
