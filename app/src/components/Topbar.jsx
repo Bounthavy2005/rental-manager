@@ -1,6 +1,5 @@
 import { useStore } from '../store/StoreContext';
 import { PAGES } from '../store/pages';
-import { MONTHS } from '../lib/seed';
 
 export default function Topbar() {
   const { ui, openDrawer } = useStore();
@@ -14,9 +13,6 @@ export default function Topbar() {
       <div className="topbar-title">
         <span className="ic">{cur.icon}</span>
         <span className="txt">{cur.label}</span>
-      </div>
-      <div className="topbar-month">
-        <div className="month-chip">📅 {MONTHS[0].label}</div>
       </div>
     </header>
   );

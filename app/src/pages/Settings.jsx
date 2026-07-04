@@ -1,15 +1,34 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store/StoreContext';
+import { supabase } from '../lib/supabaseClient';
 
 export default function Settings() {
-  const { data, updateSettings, setDark, backup, restore } = useStore();
+  const { data, updateSettings, setDark, backup, restore, showToast } = useStore();
   const fileRef = useRef(null);
+  const [authEmail, setAuthEmail] = useState('');
+  const [pw1, setPw1] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setAuthEmail(data.user ? data.user.email : ''));
+  }, []);
 
   const onRestoreClick = () => fileRef.current && fileRef.current.click();
   const onRestoreFile = (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) restore(file);
     e.target.value = '';
+  };
+
+  const onChangePassword = async () => {
+    if (pw1.length < 6) { showToast('ລະຫັດຜ່ານຕ້ອງ 6 ໂຕຂຶ້ນໄປ'); return; }
+    if (pw1 !== pw2) { showToast('ລະຫັດຜ່ານທັງສອງບໍ່ກົງກັນ'); return; }
+    setPwBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: pw1 });
+    setPwBusy(false);
+    if (error) showToast('ປ່ຽນລະຫັດຜ່ານລົ້ມເຫຼວ ✕');
+    else { showToast('ປ່ຽນລະຫັດຜ່ານສຳເລັດ ✓'); setPw1(''); setPw2(''); }
   };
 
   return (
@@ -56,6 +75,25 @@ export default function Settings() {
             <input className="field" value={data.settings.adminPhone} onChange={e => updateSettings({ adminPhone: e.target.value })} />
           </div>
         </div>
+      </div>
+
+      <div className="card-loose">
+        <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700 }}>🔑 ບັນຊີເຂົ້າສູ່ລະບົບ</h3>
+        <label className="lbl">ອີເມວ Login ປັດຈຸບັນ</label>
+        <input className="field-disabled" value={authEmail} disabled />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 14 }}>
+          <div>
+            <label className="lbl">ລະຫັດຜ່ານໃໝ່</label>
+            <input className="field" type="password" value={pw1} onChange={e => setPw1(e.target.value)} placeholder="ຢ່າງໜ້ອຍ 6 ໂຕ" />
+          </div>
+          <div>
+            <label className="lbl">ຢືນຢັນລະຫັດຜ່ານໃໝ່</label>
+            <input className="field" type="password" value={pw2} onChange={e => setPw2(e.target.value)} />
+          </div>
+        </div>
+        <button className="btn-secondary" style={{ marginTop: 14 }} onClick={onChangePassword} disabled={pwBusy}>
+          {pwBusy ? 'ກຳລັງບັນທຶກ...' : '🔒 ປ່ຽນລະຫັດຜ່ານ'}
+        </button>
       </div>
 
       <div className="card-loose">

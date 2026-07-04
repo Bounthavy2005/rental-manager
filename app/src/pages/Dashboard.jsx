@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useStore } from '../store/StoreContext';
 import { fmt } from '../lib/format';
+import { MONTHS } from '../lib/seed';
 
 const PAY_ICON = { cash: { icon: '💵', bg: '#ECFDF5' }, transfer: { icon: '🏦', bg: 'var(--accent-soft)' } };
 
@@ -11,7 +12,7 @@ export default function Dashboard() {
     const rooms = data.rooms;
     const vacant = rooms.filter(r => r.status === 'vacant').length;
     const occupied = rooms.filter(r => r.status === 'occupied').length;
-    const monthlyIncome = rooms.filter(r => r.status !== 'vacant').reduce((a, r) => a + r.rent, 0);
+    const monthlyIncome = data.payments.filter(p => p.monthKey === MONTHS[0].key).reduce((a, p) => a + p.amount, 0);
     const occupancyRate = rooms.length ? Math.round(occupied / rooms.length * 100) : 0;
     return [
       { label: 'ຈຳນວນຕຶກ', value: data.buildings.length, icon: '🏬', iconBg: 'var(--accent-soft)', color: 'var(--ink)', onClick: () => setPage('buildings') },
@@ -19,9 +20,9 @@ export default function Dashboard() {
       { label: 'ຫ້ອງວ່າງ', value: vacant, icon: '🟢', iconBg: '#ECFDF5', color: '#16A34A', onClick: () => setPage('rooms') },
       { label: 'ຫ້ອງກຳລັງເຊົ່າ', value: occupied, icon: '🔵', iconBg: '#EFF6FF', color: '#2563EB', onClick: () => setPage('rooms') },
       { label: 'ອັດຕາການເຊົ່າ', value: occupancyRate + '%', icon: '📈', iconBg: 'var(--gold-soft)', color: 'var(--gold)', onClick: () => setPage('rooms') },
-      { label: 'ລາຍຮັບເດືອນ', value: fmt(monthlyIncome), icon: '💰', iconBg: 'var(--gold-soft)', color: 'var(--gold)', onClick: () => setPage('report') },
+      { label: 'ລາຍຮັບເດືອນ (ຮັບແລ້ວ)', value: fmt(monthlyIncome), icon: '💰', iconBg: 'var(--gold-soft)', color: 'var(--gold)', onClick: () => setPage('report') },
     ];
-  }, [data.rooms, data.buildings, setPage]);
+  }, [data.rooms, data.buildings, data.payments, setPage]);
 
   const recentPayments = data.payments.slice(0, 5).map(p => ({
     ...p, amountF: fmt(p.amount), methodIcon: PAY_ICON[p.method].icon, methodBg: PAY_ICON[p.method].bg,
@@ -33,7 +34,7 @@ export default function Dashboard() {
     <div className="page-wrap fade-up">
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ margin: '0 0 4px', fontSize: 24, fontWeight: 800 }}>ສະບາຍດີ, {data.settings.adminName} 👋</h1>
-        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>ພາບລວມຫໍພັກປະຈຳ {'ກໍລະກົດ 2026'}</p>
+        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>ພາບລວມຫ້ອງແຖວປະຈຳ {'ກໍລະກົດ 2026'}</p>
       </div>
 
       <div className="grid-stats">

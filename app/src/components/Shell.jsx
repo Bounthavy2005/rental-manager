@@ -12,6 +12,7 @@ import Invoice from '../pages/Invoice';
 import Payment from '../pages/Payment';
 import Report from '../pages/Report';
 import Settings from '../pages/Settings';
+import Login from '../pages/Login';
 
 const PAGE_COMPONENTS = {
   dashboard: Dashboard, buildings: Buildings, rooms: Rooms, tenants: Tenants,
@@ -19,8 +20,12 @@ const PAGE_COMPONENTS = {
 };
 
 export default function Shell() {
-  const { ui, closeDrawer } = useStore();
+  const { ui, closeDrawer, authed, authChecked, loading } = useStore();
   const Page = PAGE_COMPONENTS[ui.page] || Dashboard;
+
+  if (!authChecked) return <div className="app-loading">ກຳລັງກວດສອບການເຂົ້າສູ່ລະບົບ...</div>;
+  if (!authed) return <Login />;
+  if (loading) return <div className="app-loading">ກຳລັງໂຫລດຂໍ້ມູນ...</div>;
 
   return (
     <div className="app-shell">

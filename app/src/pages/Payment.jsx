@@ -13,7 +13,9 @@ export default function Payment() {
   const occ = data.rooms.filter(r => r.status !== 'vacant');
   const occupiedOptions = occ.map(r => ({ value: r.code, label: r.code + ' · ' + tenantName(r) }));
   const payRoom = data.rooms.find(r => r.code === ui.payRoomCode) || occ[0];
-  const payAmountF = fmt(payRoom ? roomTotal(payRoom) : 0);
+  const payRoomUnpaidInvoice = payRoom ? data.invoices.find(iv => iv.roomCode === payRoom.code && iv.status === 'unpaid') : null;
+  const payAmountF = fmt(payRoom ? (payRoomUnpaidInvoice ? payRoomUnpaidInvoice.total : roomTotal(payRoom)) : 0);
+  const unpaidInvoices = data.invoices.filter(iv => iv.status === 'unpaid');
 
   const decoratePay = (p) => ({
     ...p, amountF: fmt(p.amount), methodIcon: PAY_ICON[p.method].icon, methodBg: PAY_ICON[p.method].bg,
@@ -38,6 +40,23 @@ export default function Payment() {
         <datalist id="pay-room-list">
           {occupiedOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </datalist>
+
+        {unpaidInvoices.length > 0 && (
+          <>
+            <label className="lbl" style={{ marginTop: 14 }}>🔴 ບິນຄ້າງຈ່າຍ ({unpaidInvoices.length}) — ກົດເພື່ອເບິ່ງ ແລະ ເລືອກຫ້ອງ</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 180, overflowY: 'auto' }}>
+              {unpaidInvoices.map(iv => (
+                <div key={iv.no} onClick={() => { setUi(s => ({ ...s, payRoomCode: iv.roomCode })); openBill({ no: iv.no, roomCode: iv.roomCode, total: iv.total, status: iv.status, issueDate: iv.issueDate }); }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 10, border: '1px solid var(--danger-border)', background: 'var(--danger-soft)', borderRadius: 10, cursor: 'pointer' }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--danger-ink)', flex: 'none' }}>{iv.roomCode}</span>
+                  <span style={{ fontSize: 12, color: 'var(--muted)', flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{iv.no}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, flex: 'none' }}>{fmt(iv.total)}</span>
+                  <span style={{ fontSize: 14, color: '#DC2626', flex: 'none' }}>›</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
 
         <label className="lbl" style={{ marginTop: 14 }}>ຈຳນວນເງິນ</label>
         <div style={{ padding: '12px 14px', background: 'var(--accent-soft)', borderRadius: 12, fontWeight: 800, fontSize: 20, color: 'var(--accent)' }}>{payAmountF}</div>
@@ -70,7 +89,7 @@ export default function Payment() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {paymentRows.map(p => (
-            <div key={p.id} className="list-row clickable" onClick={() => openBill({ no: 'INV-' + p.roomCode, roomCode: p.roomCode, total: p.amount, status: p.status, datetime: p.datetime, receiver: p.receiver, tenantName: p.tenantName })}>
+            <div key={p.id} className="list-row clickable" onClick={() => openBill({ no: p.invoiceNo || ('INV-' + p.roomCode), roomCode: p.roomCode, total: p.amount, status: p.status, datetime: p.datetime, receiver: p.receiver, tenantName: p.tenantName })}>
               <div style={{ width: 40, height: 40, borderRadius: 10, background: p.methodBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flex: 'none' }}>{p.methodIcon}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>{p.tenantName} · {p.roomCode}</div>

@@ -23,7 +23,7 @@ export default function Invoice() {
     const elec = owner ? 0 : units * data.settings.elecPrice;
     const total = invRoom.rent + elec;
     return {
-      no: 'INV-2607-' + invRoom.code, tenantName: tenantName(invRoom), rentF: fmt(invRoom.rent),
+      no: 'INV-' + invRoom.code + '-PREVIEW', tenantName: tenantName(invRoom), rentF: fmt(invRoom.rent),
       elecF: owner ? 'ເຈົ້າຂອງຈ່າຍ' : fmt(elec),
       elecLineLabel: owner ? 'ຄ່າໄຟ (ເຈົ້າຂອງຈ່າຍ)' : ('ໜ່ວຍໄຟ (' + units + ' ໜ່ວຍ × ' + fmt(data.settings.elecPrice) + ')'),
       totalF: fmt(total), meterOld: invRoom.meterOld, elecOwner: owner, elecTenant: !owner,
@@ -32,6 +32,12 @@ export default function Invoice() {
   }, [invRoom, ui.invMeterNew, data.settings.elecPrice]);
 
   const unpaidInvoices = data.invoices.filter(iv => iv.status === 'unpaid');
+
+  const onPrintPreview = () => {
+    if (!invRoom || !invCalc) return;
+    openBill({ no: invCalc.no, roomCode: invRoom.code, meterNew: ui.invMeterNew });
+    printNow('ກຳລັງພິມບິນ...');
+  };
 
   const onInvRoom = (e) => {
     const code = e.target.value;
@@ -114,7 +120,7 @@ export default function Invoice() {
 
         <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
           <button className="btn-primary" style={{ flex: 1 }} onClick={createInvoice}>✓ ສ້າງບິນ</button>
-          <button className="btn-secondary" onClick={() => printNow('ກຳລັງພິມບິນ...')}>🖨️ ພິມ</button>
+          <button className="btn-secondary" onClick={onPrintPreview}>🖨️ ພິມ</button>
         </div>
       </div>
 

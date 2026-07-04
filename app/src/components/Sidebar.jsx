@@ -3,7 +3,7 @@ import { PAGES } from '../store/pages';
 import logo from '../assets/logo.jpeg';
 
 export default function Sidebar() {
-  const { ui, setPage, data, propertyName } = useStore();
+  const { ui, setPage, data, propertyName, toggleAdminMenu, closeAdminMenu, logout } = useStore();
 
   let className = 'sidebar';
   if (ui.isMobile) className += ui.drawerOpen ? ' mobile-open' : ' mobile-hidden';
@@ -14,7 +14,6 @@ export default function Sidebar() {
         <img src={logo} alt="logo" />
         <div style={{ minWidth: 0 }}>
           <div className="name">{propertyName}</div>
-          <div className="sub">ລະບົບຈັດການຫ້ອງເຊົ່າ</div>
         </div>
       </div>
       <nav className="sidebar-nav">
@@ -29,12 +28,21 @@ export default function Sidebar() {
           );
         })}
       </nav>
-      <div className="sidebar-admin">
-        <div className="avatar" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>A</div>
-        <div style={{ minWidth: 0 }}>
-          <div className="name">{data.settings.adminName}</div>
-          <div className="role">Admin</div>
-        </div>
+      <div className="sidebar-admin-wrap">
+        {ui.adminMenuOpen && <div className="admin-menu-overlay" onClick={closeAdminMenu}></div>}
+        {ui.adminMenuOpen && (
+          <div className="admin-menu pop">
+            <button onClick={() => { setPage('settings'); closeAdminMenu(); }}>⚙️ ຕັ້ງຄ່າ</button>
+            <button className="danger" onClick={logout}>🚪 ອອກຈາກລະບົບ</button>
+          </div>
+        )}
+        <button className="sidebar-admin" onClick={toggleAdminMenu} style={{ cursor: 'pointer', border: 'none', background: 'transparent', color: 'inherit', width: '100%', textAlign: 'left' }}>
+          <div className="avatar" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>A</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="name">{data.settings.adminName}</div>
+            <div className="role">Admin</div>
+          </div>
+        </button>
       </div>
     </aside>
   );

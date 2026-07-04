@@ -86,7 +86,7 @@ export default function Modal() {
 
         {isBill && (
           <>
-            <div id="bill-print" style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 18 }}>
+            <div className="bill-print" style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border)', paddingBottom: 12, marginBottom: 14 }}>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 15 }}>{bill.propertyName}</div>

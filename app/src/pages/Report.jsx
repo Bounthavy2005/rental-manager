@@ -13,7 +13,7 @@ export default function Report() {
   const [reportBuilding, setReportBuilding] = useState('all');
 
   const rooms = data.rooms;
-  const monthlyIncome = rooms.filter(r => r.status !== 'vacant').reduce((a, r) => a + r.rent, 0);
+  const monthlyIncome = data.payments.filter(p => p.monthKey === MONTHS[0].key).reduce((a, p) => a + p.amount, 0);
   const unpaidTotal = data.invoices.filter(iv => iv.status === 'unpaid').reduce((a, iv) => a + iv.total, 0);
   const totalUnits = rooms.reduce((a, r) => a + Math.max(0, (r.meterNew || 0) - (r.meterOld || 0)), 0);
 
@@ -48,7 +48,7 @@ export default function Report() {
     <div className="page-wrap fade-up">
       <div className="grid-report-stats" style={{ marginBottom: 20 }}>
         <div className="card">
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>ລາຍຮັບເດືອນນີ້</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)' }}>ລາຍຮັບເດືອນນີ້ (ຮັບແລ້ວ)</div>
           <div style={{ fontSize: 24, fontWeight: 800, color: '#16A34A', marginTop: 8 }}>{fmt(monthlyIncome)}</div>
         </div>
         <div className="card">
