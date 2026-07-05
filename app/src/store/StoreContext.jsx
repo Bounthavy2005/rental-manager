@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
-import { createSeed, MONTHS } from '../lib/seed';
-import { fmt, nf, nowDate, nowDateTime } from '../lib/format';
+import { createSeed } from '../lib/seed';
+import { fmt, nf, nowDate, nowDateTime, currentMonthKey, isoToDMY, todayISO } from '../lib/format';
 import { supabase } from '../lib/supabaseClient';
 
 const THEME_KEY = 'rlm.theme';
@@ -84,11 +84,10 @@ export function StoreProvider({ children }) {
     adminMenuOpen: false,
     invRoomCode: '',
     invMeterNew: 0,
+    invIssueDate: todayISO(),
     payRoomCode: '',
     payMethod: 'cash',
     payReceiver: '',
-    reportMonth: MONTHS[0].key,
-    payFilterMonth: 'all',
     reportBuilding: 'all',
     paySearch: '',
     tenantSearch: '',
@@ -101,6 +100,7 @@ export function StoreProvider({ children }) {
 
   const toastTimer = useRef(null);
   const confirmFn = useRef(null);
+  const extraFn = useRef(null);
 
   // auth session
   useEffect(() => {
@@ -217,18 +217,34 @@ export function StoreProvider({ children }) {
   const openModal = useCallback((type, form) => setUi(s => ({ ...s, modal: type, form })), []);
   const closeModal = useCallback(() => setUi(s => ({ ...s, modal: null, form: {} })), []);
 
-  const askConfirm = useCallback((title, message, onConfirm, danger) => {
+  const askConfirm = useCallback((title, message, onConfirm, danger, opts) => {
     confirmFn.current = onConfirm;
-    setUi(s => ({ ...s, confirm: { title, message, danger: !!danger } }));
+    extraFn.current = opts && opts.extra ? opts.extra.onClick : null;
+    setUi(s => ({
+      ...s, confirm: {
+        title, message, danger: !!danger,
+        confirmLabel: opts && opts.confirmLabel,
+        extraLabel: opts && opts.extra ? opts.extra.label : null,
+      }
+    }));
   }, []);
   const runConfirm = useCallback(() => {
     const fn = confirmFn.current;
     confirmFn.current = null;
+    extraFn.current = null;
+    setUi(s => ({ ...s, confirm: null }));
+    if (fn) fn();
+  }, []);
+  const runExtra = useCallback(() => {
+    const fn = extraFn.current;
+    confirmFn.current = null;
+    extraFn.current = null;
     setUi(s => ({ ...s, confirm: null }));
     if (fn) fn();
   }, []);
   const cancelConfirm = useCallback(() => {
     confirmFn.current = null;
+    extraFn.current = null;
     setUi(s => ({ ...s, confirm: null }));
   }, []);
 
@@ -361,7 +377,7 @@ export function StoreProvider({ children }) {
     });
   }, []);
 
-  const createInvoice = useCallback(async () => {
+  const doCreateInvoice = useCallback(async () => {
     const r = data.rooms.find(x => x.code === ui.invRoomCode);
     if (!r) return;
     const meterNew = Number(ui.invMeterNew) || 0;
@@ -369,7 +385,8 @@ export function StoreProvider({ children }) {
     const elec = r.elecOwner ? 0 : units * data.settings.elecPrice;
     const total = r.rent + elec;
     const no = 'INV-' + r.code + '-' + Date.now();
-    const invoice = { no, roomCode: r.code, total, status: 'unpaid', issueDate: nowDate(), rent: r.rent, elec, meterOld: r.meterOld, meterNew };
+    const issueDate = isoToDMY(ui.invIssueDate) || nowDate();
+    const invoice = { no, roomCode: r.code, total, status: 'unpaid', issueDate, rent: r.rent, elec, meterOld: r.meterOld, meterNew };
     const { error } = await supabase.from('invoices').insert(invoiceToRow(invoice));
     if (error) { showToast('ສ້າງບິນລົ້ມເຫຼວ ✕'); return; }
     if (!r.elecOwner) {
@@ -382,19 +399,43 @@ export function StoreProvider({ children }) {
     }));
     if (data.photos[r.code]) clearPhoto(r.code);
     showToast('ສ້າງບິນ ' + no + ' (ບໍ່ທັນຈ່າຍ) ✓');
-  }, [data.rooms, data.settings, data.photos, ui.invRoomCode, ui.invMeterNew, showToast, clearPhoto]);
+  }, [data.rooms, data.settings, data.photos, ui.invRoomCode, ui.invMeterNew, ui.invIssueDate, showToast, clearPhoto]);
+
+  const deleteInvoiceAndCreate = useCallback(async (existingNo) => {
+    await supabase.from('invoices').delete().eq('no', existingNo);
+    setData(s => ({ ...s, invoices: s.invoices.filter(iv => iv.no !== existingNo) }));
+    await doCreateInvoice();
+  }, [doCreateInvoice]);
+
+  const createInvoice = useCallback(() => {
+    const r = data.rooms.find(x => x.code === ui.invRoomCode);
+    if (!r) return;
+    const existing = data.invoices.find(iv => iv.roomCode === r.code && iv.status === 'unpaid');
+    if (existing) {
+      askConfirm(
+        'ຫ້ອງ ' + r.code + ' ມີບິນຄ້າງຢູ່ແລ້ວ',
+        'ຫ້ອງນີ້ມີບິນ ' + existing.no + ' (' + fmt(existing.total) + ') ທີ່ຍັງບໍ່ທັນຈ່າຍ ຢູ່ແລ້ວ.\nຖ້າຫຼົງກົດສ້າງບິນຊ້ຳ ໃຫ້ເລືອກ "ລົບບິນເກົ່າ ແລ້ວສ້າງໃໝ່". ຖ້າຕັ້ງໃຈຈະອອກບິນຊ້ອນແທ້ ໃຫ້ເລືອກ "ສ້າງບິນຊ້ອນ".',
+        () => deleteInvoiceAndCreate(existing.no),
+        true,
+        { confirmLabel: '🗑️ ລົບບິນເກົ່າ ແລ້ວສ້າງໃໝ່', extra: { label: 'ສ້າງບິນຊ້ອນ', onClick: doCreateInvoice } }
+      );
+    } else {
+      doCreateInvoice();
+    }
+  }, [data.rooms, data.invoices, ui.invRoomCode, askConfirm, doCreateInvoice, deleteInvoiceAndCreate]);
 
   const recordPayment = useCallback(() => {
     const r = data.rooms.find(x => x.code === ui.payRoomCode);
     if (!r) return;
-    const method = ui.payMethod === 'cash' ? 'ເງິນສົດ' : 'ໂອນ';
     const unpaidInvoice = data.invoices.find(iv => iv.roomCode === r.code && iv.status === 'unpaid');
-    const amount = unpaidInvoice ? unpaidInvoice.total : roomTotal(r);
+    if (!unpaidInvoice) { showToast('ຫ້ອງນີ້ບໍ່ມີບິນຄ້າງຈ່າຍ — ກະລຸນາສ້າງບິນກ່ອນ ✕'); return; }
+    const method = ui.payMethod === 'cash' ? 'ເງິນສົດ' : 'ໂອນ';
+    const amount = unpaidInvoice.total;
     askConfirm('ຢືນຢັນການຊຳລະ', 'ຫ້ອງ ' + r.code + ' · ' + tenantName(r) + '\nຈຳນວນ: ' + fmt(amount) + '\nວິທີ: ' + method + '\nຢືນຢັນບັນທຶກການຈ່າຍບໍ່?', async () => {
       const p = {
         id: Date.now(), roomCode: r.code, tenantName: tenantName(r), amount, method: ui.payMethod,
-        receiver: ui.payReceiver, datetime: nowDateTime(), status: 'paid', monthKey: MONTHS[0].key,
-        invoiceNo: unpaidInvoice ? unpaidInvoice.no : null,
+        receiver: ui.payReceiver, datetime: nowDateTime(), status: 'paid', monthKey: currentMonthKey(),
+        invoiceNo: unpaidInvoice.no,
       };
       const { error: payErr } = await supabase.from('payments').insert(paymentToRow(p));
       if (payErr) { showToast('ບັນທຶກການຈ່າຍລົ້ມເຫຼວ ✕'); return; }
@@ -405,7 +446,7 @@ export function StoreProvider({ children }) {
       }));
       showToast('ບັນທຶກການຈ່າຍແລ້ວ ✓');
     });
-  }, [data.rooms, data.invoices, ui.payRoomCode, ui.payMethod, ui.payReceiver, roomTotal, tenantName, askConfirm, showToast]);
+  }, [data.rooms, data.invoices, ui.payRoomCode, ui.payMethod, ui.payReceiver, tenantName, askConfirm, showToast]);
 
   const updateSettings = useCallback(async (patch) => {
     const { error } = await supabase.from('settings').update(settingsToRow(patch)).eq('id', 1);
@@ -471,7 +512,7 @@ export function StoreProvider({ children }) {
     setPage, openDrawer, closeDrawer, setActiveBuilding, toggleAdminMenu, closeAdminMenu,
     tenantName, elecCost, roomTotal, nextCode,
     openModal, closeModal, saveModal, deleteRoomModal, deleteBuilding,
-    askConfirm, runConfirm, cancelConfirm,
+    askConfirm, runConfirm, runExtra, cancelConfirm,
     openBill, createInvoice, recordPayment, setPhoto, clearPhoto,
     updateSettings, setDark, backup, restore, printNow, showToast,
   };

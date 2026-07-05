@@ -74,6 +74,9 @@ export default function Invoice() {
           {occupiedOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </datalist>
 
+        <label className="lbl" style={{ marginTop: 14 }}>ວັນທີອອກບິນ</label>
+        <input className="field" type="date" value={ui.invIssueDate} onChange={e => setUi(s => ({ ...s, invIssueDate: e.target.value }))} />
+
         {invCalc && invCalc.elecTenant && (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 14 }}>

@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store/StoreContext';
 import { fmt, nowDateTime } from '../lib/format';
-import { MONTHS } from '../lib/seed';
 
 const PAY_ICON = { cash: { icon: '💵', bg: '#ECFDF5' }, transfer: { icon: '🏦', bg: 'var(--accent-soft)' } };
 
 export default function Payment() {
-  const { data, ui, setUi, roomTotal, tenantName, recordPayment, openBill } = useStore();
+  const { data, ui, setUi, tenantName, recordPayment, openBill } = useStore();
   const [filterMonth, setFilterMonth] = useState('all');
   const [search, setSearch] = useState('');
 
@@ -14,7 +13,6 @@ export default function Payment() {
   const occupiedOptions = occ.map(r => ({ value: r.code, label: r.code + ' · ' + tenantName(r) }));
   const payRoom = data.rooms.find(r => r.code === ui.payRoomCode) || occ[0];
   const payRoomUnpaidInvoice = payRoom ? data.invoices.find(iv => iv.roomCode === payRoom.code && iv.status === 'unpaid') : null;
-  const payAmountF = fmt(payRoom ? (payRoomUnpaidInvoice ? payRoomUnpaidInvoice.total : roomTotal(payRoom)) : 0);
   const unpaidInvoices = data.invoices.filter(iv => iv.status === 'unpaid');
 
   const decoratePay = (p) => ({
@@ -29,7 +27,7 @@ export default function Payment() {
     .filter(p => !q || p.roomCode.toUpperCase().includes(q))
     .map(decoratePay), [data.payments, filterMonth, q]);
 
-  const payMonthOptions = [{ value: 'all', label: 'ທຸກເດືອນ' }, ...MONTHS.map(m => ({ value: m.key, label: m.label }))];
+  const payMonthOptions = [{ value: 'all', label: 'ທຸກເດືອນ' }, ...Array.from(new Set(data.payments.map(p => p.monthKey))).sort().reverse().map(k => ({ value: k, label: k }))];
 
   return (
     <div className="page-wrap fade-up" style={{ display: 'grid', gridTemplateColumns: ui.isMobile ? '1fr' : '1fr 1fr', gap: 20 }}>
@@ -59,7 +57,11 @@ export default function Payment() {
         )}
 
         <label className="lbl" style={{ marginTop: 14 }}>ຈຳນວນເງິນ</label>
-        <div style={{ padding: '12px 14px', background: 'var(--accent-soft)', borderRadius: 12, fontWeight: 800, fontSize: 20, color: 'var(--accent)' }}>{payAmountF}</div>
+        {payRoomUnpaidInvoice ? (
+          <div style={{ padding: '12px 14px', background: 'var(--accent-soft)', borderRadius: 12, fontWeight: 800, fontSize: 20, color: 'var(--accent)' }}>{fmt(payRoomUnpaidInvoice.total)}</div>
+        ) : (
+          <div style={{ padding: '12px 14px', background: 'var(--panel)', borderRadius: 12, fontWeight: 600, fontSize: 14, color: 'var(--muted3)' }}>ຫ້ອງນີ້ບໍ່ມີບິນຄ້າງຈ່າຍ — ກະລຸນາສ້າງບິນກ່ອນ</div>
+        )}
 
         <label className="lbl" style={{ marginTop: 14 }}>ວິທີຊຳລະ</label>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -73,7 +75,7 @@ export default function Payment() {
         <input className="field" value={ui.payReceiver} onChange={e => setUi(s => ({ ...s, payReceiver: e.target.value }))} />
 
         <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 12 }}>🕒 {nowDateTime()}</div>
-        <button className="btn-primary" style={{ width: '100%', marginTop: 16 }} onClick={recordPayment}>✓ ບັນທຶກການຈ່າຍ</button>
+        <button className="btn-primary" disabled={!payRoomUnpaidInvoice} style={{ width: '100%', marginTop: 16, opacity: payRoomUnpaidInvoice ? 1 : .5, cursor: payRoomUnpaidInvoice ? 'pointer' : 'not-allowed' }} onClick={recordPayment}>✓ ບັນທຶກການຈ່າຍ</button>
       </div>
 
       <div className="card-tight">

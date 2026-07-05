@@ -1,19 +1,24 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store/StoreContext';
-import { fmt } from '../lib/format';
-import { MONTHS } from '../lib/seed';
+import { fmt, pad2, todayISO, isoToDMY, currentMonthKey, parseDMYDateTime } from '../lib/format';
 
 const HDR_COLORS = { A: 'var(--accent)', B: 'var(--gold)', C: '#2E4468', D: '#A97B3C' };
 const CHART_LABELS = ['ກ.ພ', 'ມ.ນ', 'ມ.ສ', 'ພ.ພ', 'ມິ.ຖ', 'ກ.ລ'];
 const CHART_FACTORS = [0.82, 0.88, 0.9, 0.94, 0.97, 1];
 
+const firstOfMonthISO = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-01';
+};
+
 export default function Report() {
-  const { data, propertyName, printNow } = useStore();
-  const [reportMonth, setReportMonth] = useState(MONTHS[0].key);
+  const { data, propertyName, printNow, tenantName } = useStore();
+  const [fromDate, setFromDate] = useState(firstOfMonthISO);
+  const [toDate, setToDate] = useState(todayISO);
   const [reportBuilding, setReportBuilding] = useState('all');
 
   const rooms = data.rooms;
-  const monthlyIncome = data.payments.filter(p => p.monthKey === MONTHS[0].key).reduce((a, p) => a + p.amount, 0);
+  const monthlyIncome = data.payments.filter(p => p.monthKey === currentMonthKey()).reduce((a, p) => a + p.amount, 0);
   const unpaidTotal = data.invoices.filter(iv => iv.status === 'unpaid').reduce((a, iv) => a + iv.total, 0);
   const totalUnits = rooms.reduce((a, r) => a + Math.max(0, (r.meterNew || 0) - (r.meterOld || 0)), 0);
 
@@ -29,9 +34,19 @@ export default function Report() {
     return { name: b.name, incomeF: fmt(inc), w: Math.round(inc / bMax * 100) + '%', bar: HDR_COLORS[b.id] || 'var(--accent)' };
   });
 
-  const repMonthLabel = (MONTHS.find(m => m.key === reportMonth) || MONTHS[0]).label;
+  const repMonthLabel = isoToDMY(fromDate) + ' — ' + isoToDMY(toDate);
   const bldgOf = (code) => (code || '?').charAt(0);
-  const monthPaysAll = data.payments.filter(p => p.monthKey === reportMonth);
+  const monthPaysAll = useMemo(() => {
+    const fromDT = fromDate ? new Date(fromDate + 'T00:00:00') : null;
+    const toDT = toDate ? new Date(toDate + 'T23:59:59') : null;
+    return data.payments.filter(p => {
+      const dt = parseDMYDateTime(p.datetime);
+      if (!dt) return false;
+      if (fromDT && dt < fromDT) return false;
+      if (toDT && dt > toDT) return false;
+      return true;
+    });
+  }, [data.payments, fromDate, toDate]);
   const monthPays = useMemo(() => monthPaysAll.filter(p => reportBuilding === 'all' || bldgOf(p.roomCode) === reportBuilding), [monthPaysAll, reportBuilding]);
   const monthReceived = monthPays.reduce((a, p) => a + p.amount, 0);
   const monthCash = monthPays.filter(p => p.method === 'cash').reduce((a, p) => a + p.amount, 0);
@@ -43,6 +58,38 @@ export default function Report() {
   });
 
   const reportBuildingTabs = [{ id: 'all', label: 'ທັງໝົດ' }, ...data.buildings.map(b => ({ id: b.id, label: 'ຕຶກ ' + b.id }))];
+
+  const roomsByBuildingReport = useMemo(() => {
+    const groups = data.buildings
+      .filter(b => reportBuilding === 'all' || b.id === reportBuilding)
+      .map(b => {
+        const buildingRooms = rooms.filter(r => r.building === b.id).slice().sort((x, y) => x.code.localeCompare(y.code));
+        const items = buildingRooms.map(r => ({
+          code: r.code, tenant: tenantName(r),
+          amount: monthPaysAll.filter(p => p.roomCode === r.code).reduce((a, p) => a + p.amount, 0),
+        }));
+        const subtotal = items.reduce((a, it) => a + it.amount, 0);
+        return { id: b.id, name: b.name, items, subtotal };
+      });
+    const grandTotal = groups.reduce((a, g) => a + g.subtotal, 0);
+    return { groups, grandTotal };
+  }, [data.buildings, rooms, monthPaysAll, reportBuilding, tenantName]);
+
+  const exportExcel = () => {
+    const header = ['ຕຶກ', 'ຫ້ອງ', 'ຜູ້ເຊົ່າ', 'ຈຳນວນ (KIP)'];
+    const rows = [];
+    roomsByBuildingReport.groups.forEach(g => {
+      g.items.forEach(it => rows.push([g.id, it.code, it.tenant, it.amount]));
+      rows.push(['', 'ລວມຕຶກ ' + g.id, '', g.subtotal]);
+    });
+    rows.push(['', 'ລວມທັງໝົດ', '', roomsByBuildingReport.grandTotal]);
+    const csv = [header, ...rows].map(row => row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ລາຍງານ-' + fromDate + '_' + toDate + '.csv'; a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="page-wrap fade-up">
@@ -62,13 +109,21 @@ export default function Report() {
       </div>
 
       <div className="card-loose" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>🧾 ໃບລາຍງານປະຈຳເດືອນ</h3>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <select className="field" style={{ width: 'auto', padding: '9px 12px', borderRadius: 11, fontSize: 14, fontWeight: 600 }} value={reportMonth} onChange={e => setReportMonth(e.target.value)}>
-              {MONTHS.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
-            </select>
-            <button className="btn-secondary" onClick={() => printNow('ກຳລັງພິມລາຍງານ...')}>🖨️ ພິມ</button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>🧾 ໃບລາຍງານ</h3>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn-secondary" onClick={exportExcel}>📊 Excel</button>
+            <button className="btn-secondary" onClick={() => printNow('ກຳລັງພິມລາຍງານ...')}>🖨️ PDF / ພິມ</button>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+          <div>
+            <label className="lbl" style={{ marginBottom: 4 }}>ຈາກວັນທີ</label>
+            <input className="field" type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} style={{ width: 'auto' }} />
+          </div>
+          <div>
+            <label className="lbl" style={{ marginBottom: 4 }}>ຫາວັນທີ</label>
+            <input className="field" type="date" value={toDate} onChange={e => setToDate(e.target.value)} style={{ width: 'auto' }} />
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
@@ -90,7 +145,7 @@ export default function Report() {
             </div>
           ))}
         </div>
-        <div style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 20 }}>
+        <div className="bill-print" style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border)', paddingBottom: 14, marginBottom: 16 }}>
             <div>
               <div style={{ fontWeight: 800, fontSize: 16 }}>{propertyName}</div>
@@ -106,17 +161,29 @@ export default function Report() {
             <div style={{ background: '#ECFDF5', borderRadius: 10, padding: 12 }}><div style={{ fontSize: 12, color: 'var(--muted)' }}>💵 ເງິນສົດ</div><div style={{ fontWeight: 700, fontSize: 16, marginTop: 4, color: '#16A34A' }}>{fmt(monthCash)}</div></div>
             <div style={{ background: 'var(--accent-soft)', borderRadius: 10, padding: 12 }}><div style={{ fontSize: 12, color: 'var(--muted)' }}>🏦 ໂອນ</div><div style={{ fontWeight: 700, fontSize: 16, marginTop: 4, color: 'var(--accent)' }}>{fmt(monthTransfer)}</div></div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '80px 1.6fr 1fr 1fr', gap: 10, padding: '10px 12px', background: 'var(--panel)', borderRadius: 10, fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>
-            <div>ຫ້ອງ</div><div>ຜູ້ເຊົ່າ</div><div>ວັນທີ</div><div style={{ textAlign: 'right' }}>ຈຳນວນ</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '80px 1.6fr 1fr', gap: 10, padding: '10px 12px', background: 'var(--panel)', borderRadius: 10, fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>
+            <div>ຫ້ອງ</div><div>ຜູ້ເຊົ່າ</div><div style={{ textAlign: 'right' }}>ຈຳນວນ</div>
           </div>
-          {monthPays.map(p => (
-            <div key={p.id} style={{ display: 'grid', gridTemplateColumns: '80px 1.6fr 1fr 1fr', gap: 10, padding: '11px 12px', borderBottom: '1px solid var(--line)', alignItems: 'center', fontSize: 14 }}>
-              <div style={{ fontWeight: 700 }}>{p.roomCode}</div>
-              <div style={{ color: 'var(--ink2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.tenantName}</div>
-              <div style={{ color: 'var(--muted)', fontSize: 13 }}>{p.datetime}</div>
-              <div style={{ textAlign: 'right', fontWeight: 600 }}>{fmt(p.amount)}</div>
+          {roomsByBuildingReport.groups.map(g => (
+            <div key={g.id}>
+              <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent-text)', padding: '10px 12px 4px' }}>ຕຶກ {g.id}</div>
+              {g.items.map(it => (
+                <div key={it.code} style={{ display: 'grid', gridTemplateColumns: '80px 1.6fr 1fr', gap: 10, padding: '9px 12px', borderBottom: '1px solid var(--line)', alignItems: 'center', fontSize: 14 }}>
+                  <div style={{ fontWeight: 700 }}>{it.code}</div>
+                  <div style={{ color: 'var(--ink2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.tenant}</div>
+                  <div style={{ textAlign: 'right', fontWeight: 600 }}>{fmt(it.amount)}</div>
+                </div>
+              ))}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--accent-soft)', padding: '10px 12px', borderRadius: 8, marginTop: 6, marginBottom: 12 }}>
+                <span style={{ fontWeight: 700, color: 'var(--accent)', fontSize: 13 }}>ລວມຕຶກ {g.id}</span>
+                <span style={{ fontWeight: 800, color: 'var(--accent)' }}>{fmt(g.subtotal)}</span>
+              </div>
             </div>
           ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--accent)', color: '#fff', padding: '14px 16px', borderRadius: 10, marginTop: 4 }}>
+            <span style={{ fontWeight: 800, fontSize: 15 }}>ລວມທັງໝົດ (ທຸກຕຶກ)</span>
+            <span style={{ fontWeight: 800, fontSize: 20 }}>{fmt(roomsByBuildingReport.grandTotal)}</span>
+          </div>
         </div>
       </div>
 

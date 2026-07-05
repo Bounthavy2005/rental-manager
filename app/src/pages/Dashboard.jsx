@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useStore } from '../store/StoreContext';
-import { fmt } from '../lib/format';
-import { MONTHS } from '../lib/seed';
+import { fmt, currentMonthKey } from '../lib/format';
 
 const PAY_ICON = { cash: { icon: '💵', bg: '#ECFDF5' }, transfer: { icon: '🏦', bg: 'var(--accent-soft)' } };
 
@@ -12,7 +11,7 @@ export default function Dashboard() {
     const rooms = data.rooms;
     const vacant = rooms.filter(r => r.status === 'vacant').length;
     const occupied = rooms.filter(r => r.status === 'occupied').length;
-    const monthlyIncome = data.payments.filter(p => p.monthKey === MONTHS[0].key).reduce((a, p) => a + p.amount, 0);
+    const monthlyIncome = data.payments.filter(p => p.monthKey === currentMonthKey()).reduce((a, p) => a + p.amount, 0);
     const occupancyRate = rooms.length ? Math.round(occupied / rooms.length * 100) : 0;
     return [
       { label: 'ຈຳນວນຕຶກ', value: data.buildings.length, icon: '🏬', iconBg: 'var(--accent-soft)', color: 'var(--ink)', onClick: () => setPage('buildings') },
