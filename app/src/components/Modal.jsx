@@ -3,7 +3,7 @@ import { useStore } from '../store/StoreContext';
 const MODAL_TITLES = { room: (isEdit) => (isEdit ? 'ແກ້ໄຂຫ້ອງ' : 'ເພີ່ມຫ້ອງ'), building: (isEdit) => (isEdit ? 'ແກ້ໄຂຕຶກ' : 'ເພີ່ມຕຶກ') };
 
 export default function Modal() {
-  const { ui, setUi, closeModal, saveModal, deleteRoomModal, printNow } = useStore();
+  const { ui, setUi, closeModal, saveModal, deleteRoomModal, printNow, recordPayment, deleteInvoice } = useStore();
   if (!ui.modal) return null;
 
   const form = ui.form;
@@ -123,10 +123,18 @@ export default function Modal() {
                 </div>
               )}
             </div>
-            <div className="no-print" style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+            {!bill.paid && ui.page === 'payment' && (
+              <div className="no-print" style={{ marginTop: 18 }}>
+                <button className="btn-primary" style={{ width: '100%' }} onClick={() => { closeModal(); recordPayment(bill.roomCode); }}>✓ ຢືນຢັນການຈ່າຍ</button>
+              </div>
+            )}
+            <div className="no-print" style={{ display: 'flex', gap: 10, marginTop: 10 }}>
               <a href={bill.waLink} target="_blank" rel="noreferrer" className="btn-whatsapp" style={{ flex: 1 }}>💬 ສົ່ງ WhatsApp</a>
               <button className="btn-secondary" onClick={() => printNow('ກຳລັງພິມບິນ...')}>🖨️ ພິມ</button>
             </div>
+            {!bill.paid && ui.page === 'invoice' && (
+              <button className="btn-danger-outline no-print" onClick={() => deleteInvoice(bill.no)}>🗑️ ລົບບິນນີ້</button>
+            )}
           </>
         )}
 

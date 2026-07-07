@@ -25,6 +25,8 @@ export default function Payment() {
   const paymentRows = useMemo(() => data.payments
     .filter(p => filterMonth === 'all' || p.monthKey === filterMonth)
     .filter(p => !q || p.roomCode.toUpperCase().includes(q))
+    .slice()
+    .sort((a, b) => b.id - a.id)
     .map(decoratePay), [data.payments, filterMonth, q]);
 
   const payMonthOptions = [{ value: 'all', label: 'ທຸກເດືອນ' }, ...Array.from(new Set(data.payments.map(p => p.monthKey))).sort().reverse().map(k => ({ value: k, label: k }))];
@@ -72,10 +74,10 @@ export default function Payment() {
         </div>
 
         <label className="lbl" style={{ marginTop: 14 }}>ຜູ້ຮັບເງິນ</label>
-        <input className="field" value={ui.payReceiver} onChange={e => setUi(s => ({ ...s, payReceiver: e.target.value }))} />
+        <input className="field" value={ui.payReceiver || data.settings.adminName} onChange={e => setUi(s => ({ ...s, payReceiver: e.target.value }))} />
 
         <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 12 }}>🕒 {nowDateTime()}</div>
-        <button className="btn-primary" disabled={!payRoomUnpaidInvoice} style={{ width: '100%', marginTop: 16, opacity: payRoomUnpaidInvoice ? 1 : .5, cursor: payRoomUnpaidInvoice ? 'pointer' : 'not-allowed' }} onClick={recordPayment}>✓ ບັນທຶກການຈ່າຍ</button>
+        <button className="btn-primary" disabled={!payRoomUnpaidInvoice} style={{ width: '100%', marginTop: 16, opacity: payRoomUnpaidInvoice ? 1 : .5, cursor: payRoomUnpaidInvoice ? 'pointer' : 'not-allowed' }} onClick={() => recordPayment()}>✓ ບັນທຶກການຈ່າຍ</button>
       </div>
 
       <div className="card-tight">

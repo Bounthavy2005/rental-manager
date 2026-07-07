@@ -23,7 +23,7 @@ export default function Dashboard() {
     ];
   }, [data.rooms, data.buildings, data.payments, setPage]);
 
-  const recentPayments = data.payments.slice(0, 5).map(p => ({
+  const recentPayments = data.payments.slice().sort((a, b) => b.id - a.id).slice(0, 5).map(p => ({
     ...p, amountF: fmt(p.amount), methodIcon: PAY_ICON[p.method].icon, methodBg: PAY_ICON[p.method].bg,
     statusLabel: p.status === 'paid' ? 'ຈ່າຍແລ້ວ' : 'ຄ້າງ', statusColor: p.status === 'paid' ? '#16A34A' : '#D97706',
     statusBg: p.status === 'paid' ? '#ECFDF5' : '#FFFBEB',

@@ -47,7 +47,7 @@ async function fetchAll() {
     supabase.from('rooms').select('*'),
     supabase.from('tenants').select('*'),
     supabase.from('invoices').select('*'),
-    supabase.from('payments').select('*'),
+    supabase.from('payments').select('*').order('id', { ascending: false }),
     supabase.from('settings').select('*').eq('id', 1).maybeSingle(),
     supabase.from('photos').select('*'),
   ]);
@@ -129,7 +129,6 @@ export function StoreProvider({ children }) {
         invRoomCode: s.invRoomCode || (firstOcc ? firstOcc.code : ''),
         invMeterNew: s.invMeterNew || (firstOcc ? firstOcc.meterNew : 0),
         payRoomCode: s.payRoomCode || (firstOcc ? firstOcc.code : ''),
-        payReceiver: s.payReceiver || fresh.settings.adminName,
       }));
       setLoading(false);
     })();
@@ -296,9 +295,11 @@ export function StoreProvider({ children }) {
       let tenantToUpsert = null;
       const nm = (form.tenant || '').trim();
       if (form.status !== 'vacant' && nm) {
-        let t = tenants.find(x => x.roomCode === form.code);
+        const existingRoom = data.rooms.find(r => r.id === form.id);
+        let t = existingRoom && existingRoom.tenantId ? tenants.find(x => x.id === existingRoom.tenantId) : null;
+        if (!t) t = tenants.find(x => x.roomCode === form.code);
         t = t
-          ? { ...t, name: nm, phone: form.phone || t.phone, moveIn: form.moveIn || t.moveIn }
+          ? { ...t, name: nm, phone: form.phone || t.phone, roomCode: form.code, moveIn: form.moveIn || t.moveIn }
           : { id: Date.now(), name: nm, phone: form.phone || '020 ', roomCode: form.code, moveIn: form.moveIn || new Date().toISOString().slice(0, 10) };
         tenantId = t.id;
         tenantToUpsert = t;
@@ -424,17 +425,40 @@ export function StoreProvider({ children }) {
     }
   }, [data.rooms, data.invoices, ui.invRoomCode, askConfirm, doCreateInvoice, deleteInvoiceAndCreate]);
 
-  const recordPayment = useCallback(() => {
-    const r = data.rooms.find(x => x.code === ui.payRoomCode);
+  const deleteInvoice = useCallback((no) => {
+    const invoice = data.invoices.find(iv => iv.no === no);
+    if (!invoice) return;
+    askConfirm('ລົບບິນ ' + no + '?', 'ບິນຫ້ອງ ' + invoice.roomCode + ' (' + fmt(invoice.total) + ') ຈະຖືກລົບຖາວອນ. ຢືນຢັນບໍ່?', async () => {
+      const { error } = await supabase.from('invoices').delete().eq('no', no);
+      if (error) { showToast('ລົບບິນລົ້ມເຫຼວ ✕'); return; }
+      const r = data.rooms.find(x => x.code === invoice.roomCode);
+      const revertMeter = r && !r.elecOwner && invoice.meterOld != null;
+      if (revertMeter) {
+        await supabase.from('rooms').update({ meter_old: invoice.meterOld, meter_new: invoice.meterOld }).eq('code', invoice.roomCode);
+      }
+      setData(s => ({
+        ...s,
+        invoices: s.invoices.filter(iv => iv.no !== no),
+        rooms: revertMeter ? s.rooms.map(x => x.code === invoice.roomCode ? { ...x, meterOld: invoice.meterOld, meterNew: invoice.meterOld } : x) : s.rooms,
+      }));
+      closeModal();
+      showToast('ລົບບິນແລ້ວ ✓');
+    }, true);
+  }, [data.invoices, data.rooms, askConfirm, showToast, closeModal]);
+
+  const recordPayment = useCallback((roomCodeOverride) => {
+    const code = roomCodeOverride || ui.payRoomCode;
+    const r = data.rooms.find(x => x.code === code);
     if (!r) return;
     const unpaidInvoice = data.invoices.find(iv => iv.roomCode === r.code && iv.status === 'unpaid');
     if (!unpaidInvoice) { showToast('ຫ້ອງນີ້ບໍ່ມີບິນຄ້າງຈ່າຍ — ກະລຸນາສ້າງບິນກ່ອນ ✕'); return; }
     const method = ui.payMethod === 'cash' ? 'ເງິນສົດ' : 'ໂອນ';
     const amount = unpaidInvoice.total;
+    const receiver = ui.payReceiver || data.settings.adminName;
     askConfirm('ຢືນຢັນການຊຳລະ', 'ຫ້ອງ ' + r.code + ' · ' + tenantName(r) + '\nຈຳນວນ: ' + fmt(amount) + '\nວິທີ: ' + method + '\nຢືນຢັນບັນທຶກການຈ່າຍບໍ່?', async () => {
       const p = {
         id: Date.now(), roomCode: r.code, tenantName: tenantName(r), amount, method: ui.payMethod,
-        receiver: ui.payReceiver, datetime: nowDateTime(), status: 'paid', monthKey: currentMonthKey(),
+        receiver, datetime: nowDateTime(), status: 'paid', monthKey: currentMonthKey(),
         invoiceNo: unpaidInvoice.no,
       };
       const { error: payErr } = await supabase.from('payments').insert(paymentToRow(p));
@@ -446,13 +470,14 @@ export function StoreProvider({ children }) {
       }));
       showToast('ບັນທຶກການຈ່າຍແລ້ວ ✓');
     });
-  }, [data.rooms, data.invoices, ui.payRoomCode, ui.payMethod, ui.payReceiver, tenantName, askConfirm, showToast]);
+  }, [data.rooms, data.invoices, data.settings.adminName, ui.payRoomCode, ui.payMethod, ui.payReceiver, tenantName, askConfirm, showToast]);
 
   const updateSettings = useCallback(async (patch) => {
-    const { error } = await supabase.from('settings').update(settingsToRow(patch)).eq('id', 1);
+    const { error } = await supabase.from('settings').upsert({ id: 1, ...settingsToRow({ ...data.settings, ...patch }) });
     if (error) { showToast('ບັນທຶກຕັ້ງຄ່າລົ້ມເຫຼວ ✕'); return; }
     setData(s => ({ ...s, settings: { ...s.settings, ...patch } }));
-  }, [showToast]);
+    showToast('ບັນທຶກຕັ້ງຄ່າແລ້ວ ✓');
+  }, [data.settings, showToast]);
 
   const setDark = useCallback((dark) => {
     setData(s => ({ ...s, dark }));
@@ -513,7 +538,7 @@ export function StoreProvider({ children }) {
     tenantName, elecCost, roomTotal, nextCode,
     openModal, closeModal, saveModal, deleteRoomModal, deleteBuilding,
     askConfirm, runConfirm, runExtra, cancelConfirm,
-    openBill, createInvoice, recordPayment, setPhoto, clearPhoto,
+    openBill, createInvoice, deleteInvoice, recordPayment, setPhoto, clearPhoto,
     updateSettings, setDark, backup, restore, printNow, showToast,
   };
 

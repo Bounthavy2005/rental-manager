@@ -9,10 +9,26 @@ export default function Settings() {
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
   const [pwBusy, setPwBusy] = useState(false);
+  const [form, setForm] = useState(() => ({
+    elecPrice: data.settings.elecPrice, defaultRent: data.settings.defaultRent,
+    adminName: data.settings.adminName, adminPhone: data.settings.adminPhone,
+  }));
+  const [savingSettings, setSavingSettings] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setAuthEmail(data.user ? data.user.email : ''));
   }, []);
+
+  const setField = (key) => (e) => setForm(s => ({ ...s, [key]: e.target.value }));
+
+  const onSaveSettings = async () => {
+    setSavingSettings(true);
+    await updateSettings({
+      elecPrice: Number(form.elecPrice) || 0, defaultRent: Number(form.defaultRent) || 0,
+      adminName: form.adminName, adminPhone: form.adminPhone,
+    });
+    setSavingSettings(false);
+  };
 
   const onRestoreClick = () => fileRef.current && fileRef.current.click();
   const onRestoreFile = (e) => {
@@ -54,11 +70,11 @@ export default function Settings() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <div>
             <label className="lbl">ລາຄາໄຟ (ຕໍ່ໜ່ວຍ)</label>
-            <input className="field" type="number" value={data.settings.elecPrice} onChange={e => updateSettings({ elecPrice: Number(e.target.value) || 0 })} />
+            <input className="field" type="number" value={form.elecPrice} onChange={setField('elecPrice')} />
           </div>
           <div>
             <label className="lbl">ຄ່າເຊົ່າຕັ້ງຕົ້ນ</label>
-            <input className="field" type="number" value={data.settings.defaultRent} onChange={e => updateSettings({ defaultRent: Number(e.target.value) || 0 })} />
+            <input className="field" type="number" value={form.defaultRent} onChange={setField('defaultRent')} />
           </div>
         </div>
       </div>
@@ -68,13 +84,16 @@ export default function Settings() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <div>
             <label className="lbl">ຊື່</label>
-            <input className="field" value={data.settings.adminName} onChange={e => updateSettings({ adminName: e.target.value })} />
+            <input className="field" value={form.adminName} onChange={setField('adminName')} />
           </div>
           <div>
             <label className="lbl">ເບີໂທ</label>
-            <input className="field" value={data.settings.adminPhone} onChange={e => updateSettings({ adminPhone: e.target.value })} />
+            <input className="field" value={form.adminPhone} onChange={setField('adminPhone')} />
           </div>
         </div>
+        <button className="btn-primary" style={{ marginTop: 16 }} onClick={onSaveSettings} disabled={savingSettings}>
+          {savingSettings ? 'ກຳລັງບັນທຶກ...' : '💾 ບັນທຶກ'}
+        </button>
       </div>
 
       <div className="card-loose">
