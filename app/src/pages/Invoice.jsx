@@ -86,7 +86,7 @@ export default function Invoice() {
               </div>
               <div>
                 <label className="lbl">ເລກໄຟໃໝ່</label>
-                <input className="field" type="number" value={ui.invMeterNew} onChange={onInvMeter} />
+                <input className="field" type="number" value={ui.invMeterNew} onChange={onInvMeter} onWheel={e => e.target.blur()} />
               </div>
             </div>
             <label className="lbl" style={{ marginTop: 14 }}>📷 ຮູບມິດເຕີ (ຫຼັກຖານເລກໄຟ)</label>

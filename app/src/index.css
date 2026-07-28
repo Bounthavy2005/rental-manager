@@ -191,12 +191,12 @@ main.content { flex: 1; padding: 24px; overflow-y: auto; }
 .list-row.clickable { cursor: pointer; }
 
 .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.modal-box { background: var(--card); border-radius: 20px; width: 100%; max-width: 440px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.modal-box { background: var(--card); border-radius: 20px; width: 100%; max-width: 440px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); max-height: calc(100vh - 40px); overflow-y: auto; }
 .modal-close { width: 32px; height: 32px; border: none; background: var(--line); border-radius: 9px; font-size: 16px; cursor: pointer; color: var(--ink); }
 
 .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 14px; font-weight: 600; z-index: 80; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 
-.confirm-box { background: var(--card); border-radius: 20px; width: 100%; max-width: 380px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); text-align: center; }
+.confirm-box { background: var(--card); border-radius: 20px; width: 100%; max-width: 380px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); text-align: center; max-height: calc(100vh - 40px); overflow-y: auto; }
 
 .app-loading { min-height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; font-weight: 600; }
 
@@ -237,6 +237,13 @@ main.content { flex: 1; padding: 24px; overflow-y: auto; }
     padding: 16mm !important; box-shadow: none !important;
   }
   .no-print { display: none !important; }
+  .modal-box, .confirm-box { max-height: none !important; overflow: visible !important; }
+  .modal-overlay { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+  /* when the bill is inside the modal, drop the rest of the app so it can't push the bill onto a 2nd printed page or duplicate the fixed overlay */
+  body:has(.modal-box .bill-print) .sidebar,
+  body:has(.modal-box .bill-print) .main-col,
+  body:has(.modal-box .bill-print) .overlay,
+  body:has(.modal-box .bill-print) .toast { display: none !important; }
 }
 
 /* ---------- mobile ---------- */

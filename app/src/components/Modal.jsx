@@ -35,7 +35,7 @@ export default function Modal() {
               <option value="occupied">🔵 ກຳລັງເຊົ່າ</option>
             </select>
             <label className="lbl" style={{ marginTop: 12 }}>ຄ່າເຊົ່າ (₭)</label>
-            <input className="field" type="number" value={form.rent ?? ''} onChange={setField('rent')} />
+            <input className="field" type="number" value={form.rent ?? ''} onChange={setField('rent')} onWheel={e => e.target.blur()} />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
               <div>
                 <label className="lbl">ປະເພດຫ້ອງ</label>
@@ -54,6 +54,14 @@ export default function Modal() {
                 </div>
               </div>
             </div>
+            {!form.elecOwner && (
+              <>
+                <label className="lbl" style={{ marginTop: 12 }}>ເລກໄຟເລີ່ມຕົ້ນ (ໜ່ວຍ)</label>
+                <input className="field" type="number" value={form.meterOld ?? 0}
+                  onChange={e => setUi(s => ({ ...s, form: { ...s.form, meterOld: e.target.value, meterNew: e.target.value } }))}
+                  onWheel={e => e.target.blur()} />
+              </>
+            )}
             <div style={{ borderTop: '1px dashed var(--border)', marginTop: 16, paddingTop: 14 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent-text)', marginBottom: 12 }}>👤 ຂໍ້ມູນຜູ້ເຊົ່າ (ຖ້າມີ)</div>
               <label className="lbl">ຊື່ຜູ້ເຊົ່າ</label>

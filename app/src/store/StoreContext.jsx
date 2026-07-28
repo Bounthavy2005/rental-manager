@@ -307,7 +307,7 @@ export function StoreProvider({ children }) {
       const room = {
         id: form.id || form.code, building: form.building, number: String(form.code).replace(/\D/g, '').slice(-2),
         code: form.code, status: form.status, rent: Number(form.rent) || 0, type: form.type || 'normal',
-        elecOwner: !!form.elecOwner, meterOld: form.meterOld || 1200, meterNew: form.meterNew || 1200, tenantId,
+        elecOwner: !!form.elecOwner, meterOld: Number(form.meterOld) || 0, meterNew: Number(form.meterNew) || 0, tenantId,
       };
       const { error: roomErr } = await supabase.from('rooms').upsert(roomToRow(room));
       if (roomErr) { showToast('ບັນທຶກຫ້ອງລົ້ມເຫຼວ ✕'); return; }

@@ -59,6 +59,60 @@ export default function Report() {
 
   const reportBuildingTabs = [{ id: 'all', label: 'ທັງໝົດ' }, ...data.buildings.map(b => ({ id: b.id, label: 'ຕຶກ ' + b.id }))];
 
+  const invoicesInRangeAll = useMemo(() => {
+    const fromDT = fromDate ? new Date(fromDate + 'T00:00:00') : null;
+    const toDT = toDate ? new Date(toDate + 'T23:59:59') : null;
+    return data.invoices.filter(iv => {
+      const dt = parseDMYDateTime(iv.issueDate);
+      if (!dt) return false;
+      if (fromDT && dt < fromDT) return false;
+      if (toDT && dt > toDT) return false;
+      return true;
+    });
+  }, [data.invoices, fromDate, toDate]);
+  const invoicesInRange = useMemo(() => invoicesInRangeAll.filter(iv => reportBuilding === 'all' || bldgOf(iv.roomCode) === reportBuilding), [invoicesInRangeAll, reportBuilding]);
+
+  const elecByBuilding = data.buildings.map(b => {
+    const items = invoicesInRangeAll.filter(iv => bldgOf(iv.roomCode) === b.id);
+    return { id: b.id, name: b.name, sumF: fmt(items.reduce((a, iv) => a + iv.elec, 0)), cnt: items.length };
+  });
+
+  const roomsElecReport = useMemo(() => {
+    const groups = data.buildings
+      .filter(b => reportBuilding === 'all' || b.id === reportBuilding)
+      .map(b => {
+        const buildingRooms = rooms.filter(r => r.building === b.id).slice().sort((x, y) => x.code.localeCompare(y.code));
+        const items = buildingRooms.map(r => {
+          const roomInvoices = invoicesInRangeAll.filter(iv => iv.roomCode === r.code);
+          const units = roomInvoices.reduce((a, iv) => a + Math.max(0, (iv.meterNew || 0) - (iv.meterOld || 0)), 0);
+          const amount = roomInvoices.reduce((a, iv) => a + iv.elec, 0);
+          return { code: r.code, tenant: tenantName(r), owner: r.elecOwner, units, amount };
+        });
+        const subtotal = items.reduce((a, it) => a + it.amount, 0);
+        const subUnits = items.reduce((a, it) => a + it.units, 0);
+        return { id: b.id, name: b.name, items, subtotal, subUnits };
+      });
+    const grandTotal = groups.reduce((a, g) => a + g.subtotal, 0);
+    const grandUnits = groups.reduce((a, g) => a + g.subUnits, 0);
+    return { groups, grandTotal, grandUnits };
+  }, [data.buildings, rooms, invoicesInRangeAll, reportBuilding, tenantName]);
+
+  const exportElecExcel = () => {
+    const header = ['ຕຶກ', 'ຫ້ອງ', 'ຜູ້ເຊົ່າ', 'ໜ່ວຍໄຟ', 'ຄ່າໄຟ (KIP)'];
+    const rows = [];
+    roomsElecReport.groups.forEach(g => {
+      g.items.forEach(it => rows.push([g.id, it.code, it.tenant, it.units, it.owner ? 0 : it.amount]));
+      rows.push(['', 'ລວມຕຶກ ' + g.id, '', g.subUnits, g.subtotal]);
+    });
+    rows.push(['', 'ລວມທັງໝົດ', '', roomsElecReport.grandUnits, roomsElecReport.grandTotal]);
+    const csv = [header, ...rows].map(row => row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ລາຍງານຄ່າໄຟ-' + fromDate + '_' + toDate + '.csv'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const roomsByBuildingReport = useMemo(() => {
     const groups = data.buildings
       .filter(b => reportBuilding === 'all' || b.id === reportBuilding)
@@ -183,6 +237,61 @@ export default function Report() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--accent)', color: '#fff', padding: '14px 16px', borderRadius: 10, marginTop: 4 }}>
             <span style={{ fontWeight: 800, fontSize: 15 }}>ລວມທັງໝົດ (ທຸກຕຶກ)</span>
             <span style={{ fontWeight: 800, fontSize: 20 }}>{fmt(roomsByBuildingReport.grandTotal)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="card-loose" style={{ marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>⚡ ລາຍງານຄ່າໄຟ</h3>
+          <button className="btn-secondary" onClick={exportElecExcel}>📊 Excel</button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, marginBottom: 16 }}>
+          {elecByBuilding.map(b => (
+            <div key={b.id} style={{ border: '1px solid var(--border)', borderRadius: 11, padding: 12 }}>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>{b.name} · {b.cnt} ບິນ</div>
+              <div style={{ fontWeight: 700, fontSize: 15, marginTop: 4 }}>{b.sumF}</div>
+            </div>
+          ))}
+        </div>
+        <div className="bill-print" style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border)', paddingBottom: 14, marginBottom: 16 }}>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 16 }}>{propertyName}</div>
+              <div style={{ fontSize: 13, color: 'var(--muted)' }}>ສະຫຼຸບຄ່າໄຟ · {repMonthLabel}</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>ຄ່າໄຟລວມ</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--accent-text)' }}>{fmt(roomsElecReport.grandTotal)}</div>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: 16 }}>
+            <div style={{ background: 'var(--panel)', borderRadius: 10, padding: 12 }}><div style={{ fontSize: 12, color: 'var(--muted)' }}>ຈຳນວນບິນ</div><div style={{ fontWeight: 700, fontSize: 16, marginTop: 4 }}>{invoicesInRange.length}</div></div>
+            <div style={{ background: 'var(--accent-soft)', borderRadius: 10, padding: 12 }}><div style={{ fontSize: 12, color: 'var(--muted)' }}>ໜ່ວຍໄຟລວມ</div><div style={{ fontWeight: 700, fontSize: 16, marginTop: 4, color: 'var(--accent)' }}>{roomsElecReport.grandUnits.toLocaleString('en-US')} ໜ່ວຍ</div></div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '80px 1.4fr 0.8fr 1fr', gap: 10, padding: '10px 12px', background: 'var(--panel)', borderRadius: 10, fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>
+            <div>ຫ້ອງ</div><div>ຜູ້ເຊົ່າ</div><div style={{ textAlign: 'right' }}>ໜ່ວຍ</div><div style={{ textAlign: 'right' }}>ຄ່າໄຟ</div>
+          </div>
+          {roomsElecReport.groups.map(g => (
+            <div key={g.id}>
+              <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent-text)', padding: '10px 12px 4px' }}>ຕຶກ {g.id}</div>
+              {g.items.map(it => (
+                <div key={it.code} style={{ display: 'grid', gridTemplateColumns: '80px 1.4fr 0.8fr 1fr', gap: 10, padding: '9px 12px', borderBottom: '1px solid var(--line)', alignItems: 'center', fontSize: 14 }}>
+                  <div style={{ fontWeight: 700 }}>{it.code}</div>
+                  <div style={{ color: 'var(--ink2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.tenant}</div>
+                  <div style={{ textAlign: 'right' }}>{it.units.toLocaleString('en-US')}</div>
+                  <div style={{ textAlign: 'right', fontWeight: 600 }}>{it.owner ? 'ເຈົ້າຂອງຈ່າຍ' : fmt(it.amount)}</div>
+                </div>
+              ))}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--accent-soft)', padding: '10px 12px', borderRadius: 8, marginTop: 6, marginBottom: 12 }}>
+                <span style={{ fontWeight: 700, color: 'var(--accent)', fontSize: 13 }}>ລວມຕຶກ {g.id}</span>
+                <span style={{ fontWeight: 800, color: 'var(--accent)' }}>{fmt(g.subtotal)}</span>
+              </div>
+            </div>
+          ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--accent)', color: '#fff', padding: '14px 16px', borderRadius: 10, marginTop: 4 }}>
+            <span style={{ fontWeight: 800, fontSize: 15 }}>ລວມທັງໝົດ (ທຸກຕຶກ)</span>
+            <span style={{ fontWeight: 800, fontSize: 20 }}>{fmt(roomsElecReport.grandTotal)}</span>
           </div>
         </div>
       </div>

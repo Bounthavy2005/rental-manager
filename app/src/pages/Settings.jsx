@@ -70,11 +70,11 @@ export default function Settings() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <div>
             <label className="lbl">ລາຄາໄຟ (ຕໍ່ໜ່ວຍ)</label>
-            <input className="field" type="number" value={form.elecPrice} onChange={setField('elecPrice')} />
+            <input className="field" type="number" value={form.elecPrice} onChange={setField('elecPrice')} onWheel={e => e.target.blur()} />
           </div>
           <div>
             <label className="lbl">ຄ່າເຊົ່າຕັ້ງຕົ້ນ</label>
-            <input className="field" type="number" value={form.defaultRent} onChange={setField('defaultRent')} />
+            <input className="field" type="number" value={form.defaultRent} onChange={setField('defaultRent')} onWheel={e => e.target.blur()} />
           </div>
         </div>
       </div>
